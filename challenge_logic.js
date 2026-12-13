@@ -36,7 +36,15 @@
         'They say time is the one resource you can never buy back, so naturally I am donating mine to an algorithm designed to keep me mildly irritated.',
         'I do not even enjoy being on this site anymore, I just hate being alone with my own thoughts for more than eleven consecutive seconds.',
         'Congratulations to me for spending more effort bypassing a self-imposed lock than I have spent on anything actually useful since Tuesday.',
-        'Somewhere a tombstone engraver is practicing the phrase he died as he lived, refreshing a feed that had nothing new on it.'
+        'Somewhere a tombstone engraver is practicing the phrase he died as he lived, refreshing a feed that had nothing new on it.',
+        'Brain: we should go to sleep. Me: what if someone is wrong on the internet right now. Brain: valid point, let us ruin tomorrow.',
+        'Doctor: what seems to be the problem. Me: I installed a focus blocker. Doctor: and. Me: I am currently speedrunning its captcha at 3 AM.',
+        'Friend: why did you ignore my text for four days. Me: I was really busy. Narrator: he was arguing with a bot about a movie he never watched.',
+        'Interviewer: what is your biggest weakness. Me: I need a math exam to stop myself from opening social media. Interviewer: you are not getting the job.',
+        'Me: I am going to lock in and change my life tonight. Also me, ninety seconds later: typing a confession to a Chrome extension so I can scroll.',
+        'Inner voice: you know you do not have to do this. Me: yeah, I know. Inner voice: then close the tab. Me: no, I paid zero dollars for this misery and I am using all of it.',
+        'Future me: please tell me you finished the work. Present me: no, but I beat a 3D Rubiks Cube just to read five terrible takes. Future me: I hate you.',
+        'Therapist: do you feel in control of your habits. Me: absolutely, I only relapse when I pass a four-stage cognitive evaluation first.'
     ];
 
     const RUNAWAY_TAUNTS = [
