@@ -640,3 +640,78 @@ test('x_content.js does not enter a rapid reopen loop if overlay host is strippe
     }
     assert.equal(challengeCalls.length, 1, 'Must not rapidly reopen overlay within cooldown when stripped');
 });
+
+test('x_content.js stale challenge promise rejection never triggers 60fps reopen chain reaction', async () => {
+    const challengeCalls = [];
+    const windowListeners = new Map();
+    let onChanged = null;
+    let activeResolver = null;
+    const loc = { pathname: '/home', href: 'https://x.com/home' };
+    const docEl = { tagName: 'HTML', dataset: {}, children: [] };
+    const body = { tagName: 'BODY', dataset: {}, children: [] };
+
+    vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'x_content.js'), 'utf8'), {
+        globalThis: {
+            XTFLogic: xLogic,
+            YTFShared: shared,
+            YTFChallengeLogic: cLogic,
+            YTFChallengeUI: {
+                OVERLAY_HOST_ID: 'ytf-challenge-host',
+                openChallenge: (opts) => {
+                    challengeCalls.push(opts);
+                    if (activeResolver) {
+                        const prev = activeResolver;
+                        activeResolver = null;
+                        prev(false);
+                    }
+                    return new Promise((r) => {
+                        activeResolver = r;
+                    });
+                },
+                closeActiveChallenge: () => {
+                    if (activeResolver) {
+                        const prev = activeResolver;
+                        activeResolver = null;
+                        prev(false);
+                    }
+                }
+            }
+        },
+        window: {
+            innerHeight: 900,
+            location: loc,
+            addEventListener: (type, fn) => windowListeners.set(type, fn)
+        },
+        document: {
+            readyState: 'complete',
+            documentElement: docEl,
+            body,
+            getElementById: (id) => (id === 'ytf-challenge-host' ? { id } : null),
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            addEventListener: () => {}
+        },
+        chrome: {
+            storage: {
+                sync: { get: (d, cb) => cb({ focusX: true, challengeDifficulty: 'default' }) },
+                onChanged: { addListener: (fn) => { onChanged = fn; } }
+            }
+        },
+        requestAnimationFrame: (fn) => fn(),
+        setTimeout,
+        clearTimeout
+    });
+
+    assert.equal(challengeCalls.length, 1);
+
+    // Live-switching difficulty closes Challenge #1 and opens Challenge #2
+    onChanged({ challengeDifficulty: { newValue: 'cursed' } }, 'sync');
+    assert.equal(challengeCalls.length, 2);
+
+    // Let Challenge #1's stale .then(false) microtask run, then fire 30 syncs
+    await new Promise((r) => setTimeout(r, 20));
+    for (let i = 0; i < 30; i++) {
+        windowListeners.get('popstate')?.();
+    }
+    assert.equal(challengeCalls.length, 2, 'Stale Challenge #1 .then(false) must NOT clear isChallengeOpen and start a loop');
+});

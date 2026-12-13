@@ -49,6 +49,7 @@
     let settingsLoaded = !(typeof chrome !== 'undefined' && chrome.storage?.sync);
     let isTabUnlocked = false;
     let isChallengeOpen = false;
+    let activeChallengeToken = 0;
     let lastChallengeOpenAt = 0;
     let rapidReopenCount = 0;
     let reopenBlockedUntil = 0;
@@ -83,7 +84,7 @@
         }
     };
 
-    function ensureEntryChallenge() {
+    function ensureEntryChallenge(forceReopen = false) {
         const currentPath = getNormalizedPath();
         const isExempt = Boolean(
             challengeLogic &&
@@ -97,16 +98,16 @@
             return;
         }
         const now = Date.now();
-        if (now < reopenBlockedUntil) {
+        if (!forceReopen && now < reopenBlockedUntil) {
             return;
         }
         if (isChallengeOpen) {
             if (
+                !forceReopen &&
                 typeof document.getElementById === 'function' &&
                 challengeUI.OVERLAY_HOST_ID &&
                 !document.getElementById(challengeUI.OVERLAY_HOST_ID)
             ) {
-                // Prevent infinite 60fps thrashing if an adblocker or page script strips the overlay
                 if (now - lastChallengeOpenAt < 1200) {
                     return;
                 }
@@ -117,12 +118,16 @@
                     rapidReopenCount = 0;
                     return;
                 }
-            } else {
+            } else if (!forceReopen) {
                 return;
             }
         }
+        if (!forceReopen && lastChallengeOpenAt > 0 && now - lastChallengeOpenAt < 1200) {
+            return;
+        }
         lastChallengeOpenAt = now;
         isChallengeOpen = true;
+        const token = ++activeChallengeToken;
         challengeUI
             .openChallenge({
                 mode: 'full',
@@ -132,9 +137,13 @@
                 cancellable: false
             })
             .then((passed) => {
+                if (token !== activeChallengeToken) {
+                    return;
+                }
                 isChallengeOpen = false;
                 if (passed) {
                     isTabUnlocked = true;
+                    syncAll();
                 }
             });
     }
@@ -168,6 +177,7 @@
         if (scrolledTweetCount >= challengeLogic.SCROLL_POST_LIMIT) {
             scrolledTweetCount = 0;
             isChallengeOpen = true;
+            const token = ++activeChallengeToken;
             challengeUI
                 .openChallenge({
                     mode: 'scroll',
@@ -177,6 +187,9 @@
                     cancellable: false
                 })
                 .then(() => {
+                    if (token !== activeChallengeToken) {
+                        return;
+                    }
                     isChallengeOpen = false;
                 });
         }
@@ -439,6 +452,9 @@
             followingClickAttempts = 0;
         }
         ensureEntryChallenge();
+        if (isChallengeOpen) {
+            return;
+        }
         enforceFollowingTab();
         cleanSidebar();
         cleanHomeTimelineDom();
@@ -520,7 +536,7 @@
                     if (focusEnabled && isChallengeOpen && !isTabUnlocked && challengeUI) {
                         challengeUI.closeActiveChallenge?.();
                         isChallengeOpen = false;
-                        ensureEntryChallenge();
+                        ensureEntryChallenge(true);
                     }
                 }
             }

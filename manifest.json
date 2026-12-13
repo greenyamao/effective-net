@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Focus Extension (YouTube & X)",
-  "version": "2.2",
+  "version": "2.3",
   "description": "Minimalist distraction-free YouTube & X (Twitter) with built-in customizable auto-translator",
   "icons": {
     "64": "icons/icon64.png",
