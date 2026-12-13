@@ -141,14 +141,80 @@
         return { kind: 'math', prompt: `${a} - ${b}`, answer: a - b };
     }
 
+    const phraseBags = new Map();
+
+    function pickFromShuffleBag(key, list, rng) {
+        if (!Array.isArray(list) || list.length === 0) {
+            return '';
+        }
+        // Preserve deterministic selection when a custom RNG is passed (e.g. unit tests).
+        if (rng !== Math.random) {
+            const idx = Math.floor(rng() * list.length) % list.length;
+            return list[idx];
+        }
+
+        const storageKey = `ytf_bag_${key}_${list.length}`;
+        let bag = phraseBags.get(key);
+        let lastIdx = -1;
+
+        if (!bag) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    const raw = localStorage.getItem(storageKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.bag)) {
+                            bag = parsed.bag.filter(
+                                (n) => Number.isInteger(n) && n >= 0 && n < list.length
+                            );
+                            if (Number.isInteger(parsed.lastIdx)) {
+                                lastIdx = parsed.lastIdx;
+                            }
+                        }
+                    }
+                }
+            } catch {
+                // Ignore storage errors
+            }
+        }
+
+        if (!Array.isArray(bag) || bag.length === 0) {
+            bag = [];
+            for (let i = 0; i < list.length; i++) bag.push(i);
+            for (let i = bag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = bag[i];
+                bag[i] = bag[j];
+                bag[j] = tmp;
+            }
+            // Avoid back-to-back repeat across bag refills
+            if (bag.length > 1 && bag[bag.length - 1] === lastIdx) {
+                const swapWith = 0;
+                const tmp = bag[swapWith];
+                bag[swapWith] = bag[bag.length - 1];
+                bag[bag.length - 1] = tmp;
+            }
+        }
+
+        const pickedIdx = bag.pop();
+        phraseBags.set(key, bag);
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem(storageKey, JSON.stringify({ bag, lastIdx: pickedIdx }));
+            }
+        } catch {
+            // Ignore storage errors
+        }
+        return list[pickedIdx];
+    }
+
     /**
      * Picks a short anti-autopilot phrase for manual keyboard entry.
      * @param {() => number} [rng=Math.random]
      * @returns {{ kind: 'phrase', phrase: string }}
      */
     function generatePhraseChallenge(rng = Math.random) {
-        const idx = Math.floor(rng() * PHRASES.length) % PHRASES.length;
-        return { kind: 'phrase', phrase: PHRASES[idx] };
+        return { kind: 'phrase', phrase: pickFromShuffleBag('normal', PHRASES, rng) };
     }
 
     /**
@@ -288,13 +354,12 @@
     }
 
     /**
-     * Picks an absurd dramatic confession phrase for Cursed mode.
+     * Picks an absurd dramatic confession phrase for Cursed mode (non-repeating shuffle bag).
      * @param {() => number} [rng=Math.random]
      * @returns {{ kind: 'cursed_phrase', phrase: string }}
      */
     function generateCursedPhraseChallenge(rng = Math.random) {
-        const idx = Math.floor(rng() * CURSED_PHRASES.length) % CURSED_PHRASES.length;
-        return { kind: 'cursed_phrase', phrase: CURSED_PHRASES[idx] };
+        return { kind: 'cursed_phrase', phrase: pickFromShuffleBag('cursed', CURSED_PHRASES, rng) };
     }
 
     /**
