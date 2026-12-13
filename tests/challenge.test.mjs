@@ -367,7 +367,7 @@ test('Cursed mode generates exact-integer calculus/algebra problems and valid 3x
     const solved = cLogic.createSolvedCube();
     assert.equal(cLogic.isCubeSolved(solved), true);
 
-    for (const move of cLogic.CUBE_MOVES) {
+    for (const move of cLogic.ALL_CUBE_MOVES) {
         const once = cLogic.applyCubeMove(solved, move);
         assert.equal(cLogic.isCubeSolved(once), false, `Single move ${move} must scramble cube`);
 

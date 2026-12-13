@@ -1006,30 +1006,42 @@
                     const MOVE_CSS_ROTATION = {
                         R: 'rotateX(90deg)',
                         "L'": 'rotateX(90deg)',
+                        "M'": 'rotateX(90deg)',
                         "R'": 'rotateX(-90deg)',
                         L: 'rotateX(-90deg)',
+                        M: 'rotateX(-90deg)',
                         U: 'rotateY(-90deg)',
                         "D'": 'rotateY(-90deg)',
+                        "E'": 'rotateY(-90deg)',
                         "U'": 'rotateY(90deg)',
                         D: 'rotateY(90deg)',
+                        E: 'rotateY(90deg)',
                         F: 'rotateZ(90deg)',
                         "B'": 'rotateZ(90deg)',
+                        S: 'rotateZ(90deg)',
                         "F'": 'rotateZ(-90deg)',
-                        B: 'rotateZ(-90deg)'
+                        B: 'rotateZ(-90deg)',
+                        "S'": 'rotateZ(-90deg)'
                     };
                     const MOVE_OMEGA = {
                         R: [-1, 0, 0],
                         "L'": [-1, 0, 0],
+                        "M'": [-1, 0, 0],
                         "R'": [1, 0, 0],
                         L: [1, 0, 0],
+                        M: [1, 0, 0],
                         U: [0, -1, 0],
                         "D'": [0, -1, 0],
+                        "E'": [0, -1, 0],
                         "U'": [0, 1, 0],
                         D: [0, 1, 0],
+                        E: [0, 1, 0],
                         F: [0, 0, -1],
                         "B'": [0, 0, -1],
+                        S: [0, 0, -1],
                         "F'": [0, 0, 1],
-                        B: [0, 0, 1]
+                        B: [0, 0, 1],
+                        "S'": [0, 0, 1]
                     };
                     const FACE_NORMALS = {
                         R: [1, 0, 0],
@@ -1039,14 +1051,18 @@
                         F: [0, 0, 1],
                         B: [0, 0, -1]
                     };
+                    const allMoves = logic.ALL_CUBE_MOVES || logic.CUBE_MOVES;
                     const isCubieInLayer = (cubie, move) => {
                         const f = move[0];
                         if (f === 'R') return cubie.x === 1;
                         if (f === 'L') return cubie.x === -1;
+                        if (f === 'M') return cubie.x === 0;
                         if (f === 'U') return cubie.y === 1;
                         if (f === 'D') return cubie.y === -1;
+                        if (f === 'E') return cubie.y === 0;
                         if (f === 'F') return cubie.z === 1;
                         if (f === 'B') return cubie.z === -1;
+                        if (f === 'S') return cubie.z === 0;
                         return false;
                     };
 
@@ -1151,7 +1167,7 @@
                         let bestMove = null;
                         let bestDot = 0.45;
 
-                        for (const move of logic.CUBE_MOVES) {
+                        for (const move of allMoves) {
                             if (!isCubieInLayer(cubie, move)) continue;
                             // Skip rotating around the clicked face's own normal (spin in place)
                             if (move[0] === faceName) continue;
@@ -1246,7 +1262,7 @@
                             // Check if this cubie has any non-face slice moves (center stickers only orbit)
                             const hasSliceMove =
                                 found &&
-                                logic.CUBE_MOVES.some((m) => m[0] !== fName && isCubieInLayer(found, m));
+                                allMoves.some((m) => m[0] !== fName && isCubieInLayer(found, m));
                             if (hasSliceMove) {
                                 dragMode = 'slice';
                                 dragCubie = found;
@@ -1307,7 +1323,7 @@
 
                     const handleCubeKey = (e) => {
                         const k = String(e.key || '').toUpperCase();
-                        if (['U', 'D', 'F', 'B', 'L', 'R'].includes(k)) {
+                        if (['U', 'D', 'F', 'B', 'L', 'R', 'M', 'E', 'S'].includes(k)) {
                             e.preventDefault();
                             performMove(e.shiftKey ? `${k}'` : k);
                         }

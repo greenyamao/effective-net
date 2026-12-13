@@ -53,6 +53,8 @@
     ];
 
     const CUBE_MOVES = ['U', "U'", 'D', "D'", 'F', "F'", 'B', "B'", 'L', "L'", 'R', "R'"];
+    const CUBE_SLICE_MOVES = ['M', "M'", 'E', "E'", 'S', "S'"];
+    const ALL_CUBE_MOVES = [...CUBE_MOVES, ...CUBE_SLICE_MOVES];
 
     const FACE_NORMALS = {
         R: [1, 0, 0],
@@ -350,21 +352,27 @@
         switch (move) {
             case 'R':
             case "L'":
+            case "M'":
                 return [x, z, -y];
             case "R'":
             case 'L':
+            case 'M':
                 return [x, -z, y];
             case 'U':
             case "D'":
+            case "E'":
                 return [-z, y, x];
             case "U'":
             case 'D':
+            case 'E':
                 return [z, y, -x];
             case 'F':
             case "B'":
+            case 'S':
                 return [y, -x, z];
             case "F'":
             case 'B':
+            case "S'":
                 return [-y, x, z];
             default:
                 return [x, y, z];
@@ -375,21 +383,24 @@
         const face = move[0];
         if (face === 'R') return cubie.x === 1;
         if (face === 'L') return cubie.x === -1;
+        if (face === 'M') return cubie.x === 0;
         if (face === 'U') return cubie.y === 1;
         if (face === 'D') return cubie.y === -1;
+        if (face === 'E') return cubie.y === 0;
         if (face === 'F') return cubie.z === 1;
         if (face === 'B') return cubie.z === -1;
+        if (face === 'S') return cubie.z === 0;
         return false;
     }
 
     /**
-     * Returns a new 3x3x3 Rubik's Cube state after applying one standard move (U/D/F/B/L/R or prime ').
+     * Returns a new 3x3x3 Rubik's Cube state after applying one standard move (U/D/F/B/L/R/M/E/S or prime ').
      * @param {Array} cube
      * @param {string} move
      * @returns {Array}
      */
     function applyCubeMove(cube, move) {
-        if (!Array.isArray(cube) || !CUBE_MOVES.includes(move)) {
+        if (!Array.isArray(cube) || !ALL_CUBE_MOVES.includes(move)) {
             return cube;
         }
         return cube.map((cubie) => {
@@ -541,6 +552,8 @@
         CURSED_PHRASES,
         RUNAWAY_TAUNTS,
         CUBE_MOVES,
+        CUBE_SLICE_MOVES,
+        ALL_CUBE_MOVES,
         generateMathChallenge,
         generatePhraseChallenge,
         generateCursedMathChallenge,
