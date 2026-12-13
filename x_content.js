@@ -46,6 +46,7 @@
     let lastHref = '';
     let focusEnabled = true;
     let challengeDifficulty = 'default';
+    let settingsLoaded = !(typeof chrome !== 'undefined' && chrome.storage?.sync);
     let isTabUnlocked = false;
     let isChallengeOpen = false;
     let scrolledTweetCount = 0;
@@ -86,7 +87,7 @@
                 typeof challengeLogic.isExemptXChallengeRoute === 'function' &&
                 challengeLogic.isExemptXChallengeRoute(currentPath)
         );
-        if (!focusEnabled || isTabUnlocked || !challengeUI || isExempt) {
+        if (!focusEnabled || !settingsLoaded || isTabUnlocked || !challengeUI || isExempt) {
             return;
         }
         if (!document.body && !document.documentElement) {
@@ -475,6 +476,7 @@
 
     if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
         chrome.storage.sync.get({ focusX: true, challengeDifficulty: 'default' }, (items) => {
+            settingsLoaded = true;
             challengeDifficulty = items?.challengeDifficulty === 'cursed' ? 'cursed' : 'default';
             applyFocusState(items?.focusX !== false);
         });
@@ -483,8 +485,17 @@
                 return;
             }
             if (changes && Object.prototype.hasOwnProperty.call(changes, 'challengeDifficulty')) {
-                challengeDifficulty =
+                const nextDiff =
                     changes.challengeDifficulty.newValue === 'cursed' ? 'cursed' : 'default';
+                if (nextDiff !== challengeDifficulty) {
+                    challengeDifficulty = nextDiff;
+                    // If entry gate is currently open, reload it live with the newly selected difficulty.
+                    if (focusEnabled && isChallengeOpen && !isTabUnlocked && challengeUI) {
+                        challengeUI.closeActiveChallenge?.();
+                        isChallengeOpen = false;
+                        ensureEntryChallenge();
+                    }
+                }
             }
             if (changes && Object.prototype.hasOwnProperty.call(changes, 'focusX')) {
                 applyFocusState(changes.focusX.newValue !== false);

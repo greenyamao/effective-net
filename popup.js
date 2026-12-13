@@ -105,7 +105,11 @@
             const clean = tLogic.sanitizeDifficulty ? tLogic.sanitizeDifficulty(diff) : diff === 'cursed' ? 'cursed' : 'default';
             currentState.challengeDifficulty = clean;
             syncDifficultyUI(clean);
-            saveToStorage({ challengeDifficulty: clean });
+            if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
+                chrome.storage.sync.set({ challengeDifficulty: clean });
+            } else {
+                saveToStorage({ challengeDifficulty: clean });
+            }
         };
 
         diffDefaultBtn?.addEventListener('click', () => setDifficulty('default'));
