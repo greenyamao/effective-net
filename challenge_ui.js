@@ -261,7 +261,7 @@
         .cube-viewport {
             position: relative;
             width: 100%;
-            height: 178px;
+            height: 204px;
             border-radius: 9px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             background: radial-gradient(circle at 50% 42%, #18181f, #08080a);
@@ -279,7 +279,7 @@
             cursor: grabbing;
         }
         .card.is-compact .cube-viewport {
-            height: 142px;
+            height: 172px;
         }
         .cube-scene {
             position: relative;
@@ -331,33 +331,6 @@
             font-size: 18px;
             font-weight: 700;
             letter-spacing: 0.08em;
-        }
-        .cube-controls {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 4px;
-            margin-bottom: 8px;
-        }
-        .cube-move-btn {
-            height: 26px;
-            padding: 0;
-            border-radius: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: #18181c;
-            color: #e4e4e7;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .cube-move-btn:hover {
-            border-color: rgba(248, 113, 113, 0.5);
-            background: #222228;
-            color: #ffffff;
-        }
-        .card.is-compact .cube-move-btn {
-            height: 23px;
-            font-size: 10.5px;
         }
         /* --- 3x3 Micro-Shade Color Grid --- */
         .grid-3x3 {
@@ -614,24 +587,20 @@
 
                 const subEl = document.createElement('p');
                 subEl.className = 'subtitle';
-                if (stage === 'math') {
-                    subEl.textContent = options.subtitle || 'Solve to continue:';
-                } else if (stage === 'cursed_math') {
-                    subEl.textContent = 'Cursed math — prove your brain still works:';
-                } else if (stage === 'phrase') {
-                    subEl.textContent = 'Type this phrase manually:';
-                } else if (stage === 'cursed_phrase') {
-                    subEl.textContent = 'Sign the doomscrolling waiver manually:';
+                if (stage === 'math' || stage === 'cursed_math') {
+                    subEl.textContent = 'Solve:';
+                } else if (stage === 'phrase' || stage === 'cursed_phrase') {
+                    subEl.textContent = 'Type manually:';
                 } else if (stage === 'micro_color') {
-                    subEl.textContent = 'Pick the ONE tile with a slightly different shade:';
+                    subEl.textContent = 'Find the odd shade:';
                 } else if (stage === 'fake_upload') {
-                    subEl.textContent = 'Biometric check — attach a photo of your dick:';
+                    subEl.textContent = 'Attach a photo of your dick:';
                 } else if (stage === 'runaway') {
-                    subEl.textContent = 'Catch the cowardly button 5 times:';
+                    subEl.textContent = 'Catch the button 5 times:';
                 } else if (stage === 'rubik3d') {
-                    subEl.textContent = 'Solve the 3D Rubik’s Cube (drag to orbit, buttons/keys U D F B L R):';
+                    subEl.textContent = 'Solve the cube:';
                 } else {
-                    subEl.textContent = 'Watch and repeat the 5×5 sequence:';
+                    subEl.textContent = 'Repeat the sequence:';
                 }
                 card.appendChild(subEl);
 
@@ -714,9 +683,7 @@
                     // Prevent pasting or dropping text so keyboard entry is genuine.
                     const blockPaste = (e) => {
                         e.preventDefault();
-                        errEl.textContent = isCursed
-                            ? 'Nice try, paste goblin. Type it out.'
-                            : 'Type manually (paste disabled)';
+                        errEl.textContent = 'Paste disabled.';
                     };
                     input.addEventListener('paste', blockPaste);
                     input.addEventListener('drop', blockPaste);
@@ -753,13 +720,7 @@
                             locked = true;
                             input.disabled = true;
                             submitBtn.disabled = true;
-                            errEl.textContent = isMathStage
-                                ? isCursed
-                                    ? 'Wrong. Switching to another trial...'
-                                    : 'Incorrect — switching to next challenge...'
-                                : isCursed
-                                  ? 'Typo detected. Rotating to next trial...'
-                                  : 'Mismatch — switching to next challenge...';
+                            errEl.textContent = isMathStage ? 'Wrong — next trial.' : 'Mismatch — next trial.';
                             rotateOnFail(750);
                         }
                     };
@@ -809,11 +770,11 @@
 
                             if (i === data.oddIndex) {
                                 errEl.style.color = '#4ade80';
-                                errEl.textContent = `Superhuman vision! (${data.oddHex} vs ${data.baseHex})`;
+                                errEl.textContent = `Correct (${data.oddHex})`;
                                 flashTimers.push(setTimeout(nextStage, 950));
                             } else {
                                 tile.classList.add('is-wrong-pick');
-                                errEl.textContent = `Wrong! Odd tile was ${data.oddHex} vs ${data.baseHex}. Next trial...`;
+                                errEl.textContent = `Wrong (${data.oddHex} vs ${data.baseHex})`;
                                 rotateOnFail(1500);
                             }
                         });
@@ -858,17 +819,13 @@
 
                     const labelEl = document.createElement('span');
                     labelEl.className = 'upload-label';
-                    labelEl.textContent = 'Click to attach image file...';
-
-                    const noteEl = document.createElement('span');
-                    noteEl.className = 'upload-note';
-                    noteEl.textContent = 'JPG / PNG / WEBP · Processed 100% locally (never uploaded)';
+                    labelEl.textContent = 'Choose image...';
 
                     fileInput.addEventListener('change', () => {
                         const file = fileInput.files && fileInput.files[0];
                         if (file) {
-                            chosenName = file.name || 'selected_photo.jpg';
-                            labelEl.textContent = `Selected: ${chosenName}`;
+                            chosenName = file.name || 'photo.jpg';
+                            labelEl.textContent = chosenName;
                             errEl.textContent = '';
                         }
                     });
@@ -876,7 +833,6 @@
                     dropzone.appendChild(fileInput);
                     dropzone.appendChild(iconEl);
                     dropzone.appendChild(labelEl);
-                    dropzone.appendChild(noteEl);
                     card.appendChild(dropzone);
                     card.appendChild(errEl);
 
@@ -907,13 +863,11 @@
                         submitBtn.disabled = true;
                         if (Math.random() < 0.4) {
                             errEl.style.color = '#4ade80';
-                            errEl.textContent =
-                                'Impressive! Your dick is big enough — verification passed.';
+                            errEl.textContent = 'Big enough — passed.';
                             flashTimers.push(setTimeout(nextStage, 1200));
                         } else {
-                            errEl.textContent =
-                                'Your dick is too small — verification failed. Moving to another trial...';
-                            removeGagAndAdvance(1700);
+                            errEl.textContent = 'Too small — rejected.';
+                            removeGagAndAdvance(1500);
                         }
                     });
 
@@ -1081,7 +1035,7 @@
 
                     const hud = document.createElement('span');
                     hud.className = 'cube-hud';
-                    hud.textContent = 'Moves: 0 · Drag cube to turn, bg to orbit';
+                    hud.textContent = '0 moves';
                     viewport.appendChild(hud);
 
                     const scene = document.createElement('div');
@@ -1218,7 +1172,7 @@
                             setTimeout(() => {
                                 cubeState = logic.applyCubeMove(cubeState, move);
                                 moveCount += 1;
-                                hud.textContent = `Moves: ${moveCount} · Last: ${move}`;
+                                hud.textContent = `${moveCount} moves`;
                                 isAnimating = false;
                                 renderCubeDom();
                                 errEl.textContent = '';
@@ -1309,18 +1263,6 @@
                     viewport.addEventListener('pointerup', endDrag);
                     viewport.addEventListener('pointercancel', endDrag);
 
-                    const controls = document.createElement('div');
-                    controls.className = 'cube-controls';
-                    for (const move of logic.CUBE_MOVES) {
-                        const mBtn = document.createElement('button');
-                        mBtn.type = 'button';
-                        mBtn.className = 'cube-move-btn';
-                        mBtn.dataset.cubeMove = move;
-                        mBtn.textContent = move;
-                        mBtn.addEventListener('click', () => performMove(move));
-                        controls.appendChild(mBtn);
-                    }
-
                     const handleCubeKey = (e) => {
                         const k = String(e.key || '').toUpperCase();
                         if (['U', 'D', 'F', 'B', 'L', 'R', 'M', 'E', 'S'].includes(k)) {
@@ -1332,7 +1274,6 @@
                     card.addEventListener('keydown', handleCubeKey);
 
                     card.appendChild(viewport);
-                    card.appendChild(controls);
                     card.appendChild(errEl);
 
                     const actions = document.createElement('div');
@@ -1347,7 +1288,7 @@
                         moveQueue.length = 0;
                         cubeState = initialScramble.cube;
                         moveCount = 0;
-                        hud.textContent = 'Moves: 0 · Reset';
+                        hud.textContent = '0 moves';
                         renderCubeDom();
                     });
                     actions.appendChild(resetBtn);
@@ -1364,7 +1305,7 @@
                     const doneBtn = document.createElement('button');
                     doneBtn.type = 'button';
                     doneBtn.className = 'btn btn-primary';
-                    doneBtn.textContent = remainingStages.length === 1 ? 'Done & Unlock' : 'Done';
+                    doneBtn.textContent = remainingStages.length === 1 ? 'Unlock' : 'Done';
                     doneBtn.addEventListener('click', () => {
                         if (isSolved || isAnimating) return;
                         if (logic.isCubeSolved(cubeState)) {
@@ -1380,10 +1321,10 @@
                         } else if (remainingStages.length > 1) {
                             doneBtn.disabled = true;
                             resetBtn.disabled = true;
-                            errEl.textContent = 'Not solved yet! Switching to next trial...';
+                            errEl.textContent = 'Not solved — next trial.';
                             rotateOnFail(900);
                         } else {
-                            errEl.textContent = 'Cube is not solved yet — keep twisting!';
+                            errEl.textContent = 'Not solved yet.';
                         }
                     });
                     actions.appendChild(doneBtn);
