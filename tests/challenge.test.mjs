@@ -577,3 +577,12 @@ test('challenge_ui.js rotates to next unsolved stage on mistake and removes solv
     ui.closeActiveChallenge();
     assert.equal(await promise, false);
 });
+
+test('generateCursedPhraseChallenge never repeats back-to-back across retries or bag refills', () => {
+    let prev = '';
+    for (let i = 0; i < 40; i++) {
+        const next = cLogic.generateCursedPhraseChallenge().phrase;
+        assert.notEqual(next, prev, `Iteration ${i} must never repeat previous phrase`);
+        prev = next;
+    }
+});

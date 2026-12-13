@@ -146,21 +146,21 @@
         }
 
         const storageKey = `ytf_bag_${key}_${list.length}`;
-        let bag = phraseBags.get(key);
-        let lastIdx = -1;
+        let state = phraseBags.get(key);
 
-        if (!bag) {
+        if (!state) {
+            state = { bag: [], lastIdx: -1 };
             try {
                 if (typeof localStorage !== 'undefined') {
                     const raw = localStorage.getItem(storageKey);
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (parsed && Array.isArray(parsed.bag)) {
-                            bag = parsed.bag.filter(
+                            state.bag = parsed.bag.filter(
                                 (n) => Number.isInteger(n) && n >= 0 && n < list.length
                             );
                             if (Number.isInteger(parsed.lastIdx)) {
-                                lastIdx = parsed.lastIdx;
+                                state.lastIdx = parsed.lastIdx;
                             }
                         }
                     }
@@ -170,29 +170,29 @@
             }
         }
 
-        if (!Array.isArray(bag) || bag.length === 0) {
-            bag = [];
-            for (let i = 0; i < list.length; i++) bag.push(i);
-            for (let i = bag.length - 1; i > 0; i--) {
+        if (!Array.isArray(state.bag) || state.bag.length === 0) {
+            state.bag = [];
+            for (let i = 0; i < list.length; i++) state.bag.push(i);
+            for (let i = state.bag.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                const tmp = bag[i];
-                bag[i] = bag[j];
-                bag[j] = tmp;
+                const tmp = state.bag[i];
+                state.bag[i] = state.bag[j];
+                state.bag[j] = tmp;
             }
             // Avoid back-to-back repeat across bag refills
-            if (bag.length > 1 && bag[bag.length - 1] === lastIdx) {
-                const swapWith = 0;
-                const tmp = bag[swapWith];
-                bag[swapWith] = bag[bag.length - 1];
-                bag[bag.length - 1] = tmp;
+            if (state.bag.length > 1 && state.bag[state.bag.length - 1] === state.lastIdx) {
+                const tmp = state.bag[0];
+                state.bag[0] = state.bag[state.bag.length - 1];
+                state.bag[state.bag.length - 1] = tmp;
             }
         }
 
-        const pickedIdx = bag.pop();
-        phraseBags.set(key, bag);
+        const pickedIdx = state.bag.pop();
+        state.lastIdx = pickedIdx;
+        phraseBags.set(key, state);
         try {
             if (typeof localStorage !== 'undefined') {
-                localStorage.setItem(storageKey, JSON.stringify({ bag, lastIdx: pickedIdx }));
+                localStorage.setItem(storageKey, JSON.stringify(state));
             }
         } catch {
             // Ignore storage errors
