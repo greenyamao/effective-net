@@ -25,22 +25,18 @@
     const CURSED_RUBIK_SCRAMBLE_STEPS = 4;
 
     const CURSED_PHRASES = [
-        'I solemnly swear my deep-fried dopamine receptors consent to this algorithmic lobotomy, and when I wake up at 4 AM with bloodshot eyes, zero achievements, and a spine shaped like a question mark, I will not blame society, Mercury in retrograde, or my childhood.',
-        'By typing this confession I voluntarily trade 45 minutes of my non-refundable mortal lifespan to watch anonymous strangers with cartoon avatars scream at each other about imaginary problems while my actual responsibilities quietly decompose in another tab.',
-        'I acknowledge that touching grass, drinking actual water, fixing my sleep schedule, and calling someone who loves me were all valid options today, yet I looked every single one of them dead in the eye and chose digital self-destruction instead.',
-        'My ancestors survived ice ages, plagues, saber-tooth tigers, and feudalism without ibuprofen just so their final evolutionary masterpiece could sit hunched like a haunted shrimp in the dark, fighting a browser captcha for permission to rot.',
-        'Every time I open this cursed feed, a tiny Victorian ghost living inside my skull extinguishes his candle, whispers that the bloodline ends here, and quietly packs his suitcase to go haunt someone with a functioning frontal lobe.',
-        'Listen to me very carefully: nobody on this website has ever had a peaceful day, no opinion posted in the replies has improved human civilization since 2014, and yet here I am voluntarily typing an entire legal affidavit just to jump back into the sewer.',
-        'My therapist currently believes I am journaling my feelings and practicing mindful breathing exercises, when in reality I am sweating through a 300-character hostage letter to negotiate unsupervised access to weaponized brainrot.',
-        'If a meteor strikes my apartment tonight, please tell the forensic investigators that I died doing groundbreaking research for humanity and definitely not refreshing a timeline for the ninth time in two minutes while ignoring every alarm I set.',
-        'One day future archaeologists will excavate my laptop from the ruins of civilization, reconstruct my browser history, stare at the screen in absolute horror for ten unbroken minutes, and unanimously vote to bury the hard drive even deeper.',
-        'I hereby sign Form 404-B authorizing catastrophic evening brainrot, acknowledging that post-nut clarity and existential dread will arrive together like a freight train in twenty minutes while I willingly stand in the middle of the tracks.',
-        'My FBI agent has watched me close this exact tab, stare blankly at the wall for four seconds, and immediately open it again so many times this week that he has formally requested a transfer to monitor someone who actually leaves the house.',
-        'I confess before God and this extension that my willpower is on life support, my attention span has been reduced to the half-life of a radioactive isotope, and I am one mild inconvenience away from abandoning my dreams for seventeen incognito tabs.',
-        'Somewhere out there, a version of me from an alternate timeline closed the browser, went to bed at 11 PM, became rich, fit, and emotionally stable, while I am stuck in the cursed timeline typing confessions to an unpaid Chrome extension.',
-        'I promise not to get baited by obvious ragebait, not to read a 24-part thread written by an unemployed crypto prophet, and not to emerge three hours later dehydrated, spiritually bankrupt, and wondering what century it is.',
-        'Let the record show that nobody forced me to be here, nobody held a weapon to my head, and I consciously spent my precious finite consciousness defeating my own self-control system just to scroll past ads and lukewarm takes at midnight.',
-        'When the Grim Reaper finally shows up to collect my soul, he is going to glance at my screen-time report, sigh heavily, put the scythe away, and tell me I already did most of his job for him.'
+        'I gave my browser extension permission to humiliate me because my own sense of shame stopped working around 2019.',
+        'At my funeral nobody will mention how productive I was, mostly because I spent my best years losing arguments to accounts with zero followers.',
+        'I have forty-two unfinished tasks, three unread messages from people who actually know me, and an urgent need to see what the worst people on earth are mad about today.',
+        'Nothing says I have my life under control quite like negotiating with a piece of JavaScript I installed myself just to waste another hour.',
+        'Every time I say just five minutes, a clock somewhere quietly gives up and an hour of my life evaporates without leaving a single memory behind.',
+        'If anyone ever asks what happened to all my potential, just point at this screen and let them figure it out in silence.',
+        'I am fully aware that closing this tab is free, painless, and objectively the right decision, which is precisely why I am typing this sentence instead.',
+        'My biggest life achievement this week is defeating my own anti-procrastination lock so I can stare at the exact same recycled outrage as yesterday.',
+        'They say time is the one resource you can never buy back, so naturally I am donating mine to an algorithm designed to keep me mildly irritated.',
+        'I do not even enjoy being on this site anymore, I just hate being alone with my own thoughts for more than eleven consecutive seconds.',
+        'Congratulations to me for spending more effort bypassing a self-imposed lock than I have spent on anything actually useful since Tuesday.',
+        'Somewhere a tombstone engraver is practicing the phrase he died as he lived, refreshing a feed that had nothing new on it.'
     ];
 
     const RUNAWAY_TAUNTS = [
