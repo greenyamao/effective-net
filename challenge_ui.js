@@ -905,9 +905,16 @@
                         submitted = true;
                         fileInput.disabled = true;
                         submitBtn.disabled = true;
-                        errEl.textContent =
-                            'Your dick is too small — verification failed. Moving to another trial...';
-                        removeGagAndAdvance(1700);
+                        if (Math.random() < 0.4) {
+                            errEl.style.color = '#4ade80';
+                            errEl.textContent =
+                                'Impressive! Your dick is big enough — verification passed.';
+                            flashTimers.push(setTimeout(nextStage, 1200));
+                        } else {
+                            errEl.textContent =
+                                'Your dick is too small — verification failed. Moving to another trial...';
+                            removeGagAndAdvance(1700);
+                        }
                     });
 
                     actions.appendChild(submitBtn);
@@ -1198,16 +1205,7 @@
                                 hud.textContent = `Moves: ${moveCount} · Last: ${move}`;
                                 isAnimating = false;
                                 renderCubeDom();
-                                if (logic.isCubeSolved(cubeState)) {
-                                    isSolved = true;
-                                    moveQueue.length = 0;
-                                    const banner = document.createElement('div');
-                                    banner.className = 'cube-solved-banner';
-                                    banner.textContent = 'SOLVED!';
-                                    viewport.appendChild(banner);
-                                    flashTimers.push(setTimeout(nextStage, 550));
-                                    return;
-                                }
+                                errEl.textContent = '';
                                 runNextMove();
                             }, 205)
                         );
@@ -1346,6 +1344,33 @@
                         cancelBtn.addEventListener('click', () => finish(false));
                         actions.appendChild(cancelBtn);
                     }
+
+                    const doneBtn = document.createElement('button');
+                    doneBtn.type = 'button';
+                    doneBtn.className = 'btn btn-primary';
+                    doneBtn.textContent = remainingStages.length === 1 ? 'Done & Unlock' : 'Done';
+                    doneBtn.addEventListener('click', () => {
+                        if (isSolved || isAnimating) return;
+                        if (logic.isCubeSolved(cubeState)) {
+                            isSolved = true;
+                            moveQueue.length = 0;
+                            doneBtn.disabled = true;
+                            resetBtn.disabled = true;
+                            const banner = document.createElement('div');
+                            banner.className = 'cube-solved-banner';
+                            banner.textContent = 'SOLVED!';
+                            viewport.appendChild(banner);
+                            flashTimers.push(setTimeout(nextStage, 550));
+                        } else if (remainingStages.length > 1) {
+                            doneBtn.disabled = true;
+                            resetBtn.disabled = true;
+                            errEl.textContent = 'Not solved yet! Switching to next trial...';
+                            rotateOnFail(900);
+                        } else {
+                            errEl.textContent = 'Cube is not solved yet — keep twisting!';
+                        }
+                    });
+                    actions.appendChild(doneBtn);
 
                     card.appendChild(actions);
                     setTimeout(() => card.focus?.(), 10);
