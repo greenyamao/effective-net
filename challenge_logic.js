@@ -25,12 +25,20 @@
     const CURSED_RUBIK_SCRAMBLE_STEPS = 4;
 
     const CURSED_PHRASES = [
-        'I solemnly swear my dopamine receptors consent to this algorithmic lobotomy',
-        'By typing this I forfeit 17 minutes of my mortal lifespan to hot takes',
-        'I acknowledge that touching grass was an option and I actively rejected it',
-        'My frontal lobe has signed Form 404-B authorizing temporary brainrot',
-        'Yes officer I voluntarily opened this feed for pure intellectual suffering',
-        'I hereby trade my remaining circadian rhythm for three unhinged threads'
+        'I solemnly swear my fried dopamine receptors consent to this algorithmic lobotomy and I will not blame society when I wake up at 4 AM with zero accomplishments',
+        'By typing this confession I voluntarily forfeit 45 minutes of my finite mortal lifespan to argue with bots and watch strangers have public meltdowns',
+        'I acknowledge that touching grass, calling my mom, and drinking actual water were all valid options today and I looked each of them in the eye and chose violence',
+        'I will not get baited into reading a 19-part thread written by an anime avatar explaining why sleeping is actually a government psyop',
+        'My ancestors survived plagues, famines, and ice ages without antibiotics just so their descendant could sit hunched like a shrimp refreshing a timeline at midnight',
+        'Yes officer I am fully aware I opened this app thirty seconds after closing it because my brain has the object permanence of a concussed goldfish',
+        'I hereby sign Form 404-B authorizing temporary brainrot and solemnly promise I will not spend two hours gooning to weird Japanese cartoons instead of doing my work',
+        'Every time I open this cursed feed a tiny Victorian ghost inside my skull sighs deeply, puts out his candle, and loses another shred of hope for my future',
+        'Listen to me carefully: nobody on this website has ever had a normal day, nothing good has happened in the replies since 2014, and yet here I am typing a paragraph to get in',
+        'My therapist thinks I am doing breathing exercises right now while I am actually fighting a browser extension for the right to ruin my own evening',
+        'If I die tragically tonight please tell the paramedics I was doing important research and definitely not doomscrolling hot takes until my retinas detached',
+        'I confess before witnesses that my frontal lobe has left the building, my willpower is currently on life support, and I am entering this digital dumpster fire by choice',
+        'One day historians will excavate my browser history, stare silently at the screen for five full minutes, and quietly bury the hard drive back underground',
+        'I promise not to click any suspicious link, not to fall for obvious ragebait, and not to emerge three hours later wondering what year it is and why my back hurts'
     ];
 
     const RUNAWAY_TAUNTS = [
