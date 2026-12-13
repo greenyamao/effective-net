@@ -27,16 +27,17 @@
     const CURSED_PHRASES = [
         'I am a fucking loser who will never achieve anything because I burn my life scrolling dumb Twitter and YouTube posts I do not even like just to stuff my head with garbage.',
         'I already jerked off five times today, which is a great reason to go for a sixth. My dick is completely numb at this point. Maybe I should eat more so I have enough energy to keep going.',
-        'Look at me, a grown-ass adult negotiating with my own browser extension at 2 AM just to get permission to rot my brain for another two hours.',
-        'I have shit I actually need to do, people I am ignoring, and a life slowly going down the drain, yet here I am typing this bullshit just to read angry tweets from strangers.',
-        'Every time I say just five minutes, I lose an entire fucking hour and cannot remember a single thing I looked at.',
         'I do not even enjoy this stupid website anymore, I am just too scared to sit in silence with my own thoughts for ten fucking seconds.',
-        'If anyone ever asks why my life turned out like this, just show them me bypassing my own focus blocker at midnight.',
-        'My screen time report is basically a suicide note for my ambition, and I am actively trying to break my personal record right now.',
         'I installed this blocker myself because I have zero fucking self-control, and now I am sweating through a captcha just to undo the only smart thing I did all week.',
         'Other people my age are building careers, traveling, and getting laid, while I am manually typing self-humiliation prompts to unlock a timeline of garbage.',
         'Nothing says total fucking failure like closing a tab, staring at the desktop for three seconds, and immediately reopening the exact same tab.',
-        'I am fully aware that closing this browser is free and objectively the only sane move, which is exactly why I am going to finish typing this shit instead.'
+        "Have you ever wondered what dog shit tastes like? Like, there has to be a reason dogs sniff each other's asses and eat shit, right? I tried it once and I recommend it.",
+        'Yes, those boobs on Twitter popped up completely by accident, and then completely by accident I opened the profile and studied the entire media tab.',
+        'My self-esteem is so low that when I accidentally bumped into a door, I apologized to it and offered to pay for the repairs. The door did not reply, yet I still feel like it is judging me.',
+        'My daily plan: wake up, hate myself, eat, hate myself, watch porn, hate myself, go to sleep. So far everything is on schedule. The only glitch is sometimes I forget to eat, which only makes the self-hatred stronger.',
+        'I recently realized my only physical activity is moving the mouse and clicking the skip ad button. I feel like an athlete. Maybe I should start logging these reps in a workout journal?',
+        'My dick is so used to my hand that they shake hands whenever they meet. Well, shake me. Damn it, or is the dick shaking the hand? I cannot even tell who is in charge anymore or if my dick could beat up my hand. Need to test this.',
+        'Third bottle of vodka, a stream of piss flies right past my face, and I freeze admiring how beautifully the droplets split off from the stream. My drinking buddy decided to piss right in the room. I started wondering what if I caught it with my mouth.'
     ];
 
     const RUNAWAY_TAUNTS = [
