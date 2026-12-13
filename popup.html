@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <title>Focus &amp; Translate</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="top-row">
+    <span class="brand">Lang</span>
+    <div class="select-wrap">
+      <select id="targetLang" aria-label="Translation language"></select>
+    </div>
+  </div>
+
+  <a
+    class="rate-limit-banner"
+    id="rateLimitBanner"
+    href="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=hello"
+    target="_blank"
+    rel="noopener noreferrer"
+    hidden
+  >
+    Google 429 rate limit · Verify ↗
+  </a>
+
+  <section class="card" id="cardX">
+    <div class="card-head">
+      <span class="card-title">X (Twitter)</span>
+      <div class="toggles">
+        <label class="pill-toggle" title="Focus mode on X">
+          <input type="checkbox" id="focusX">
+          <span class="pill-btn"><span class="pill-dot"></span>Focus</span>
+        </label>
+        <label class="pill-toggle" title="Auto-translate on X">
+          <input type="checkbox" id="enableX">
+          <span class="pill-btn"><span class="pill-dot"></span>Translate</span>
+        </label>
+      </div>
+    </div>
+    <div class="card-controls">
+      <button type="button" class="color-trigger" id="colorX" title="Text color" aria-label="Choose color for X">
+        <span class="color-swatch" id="swatchX"></span>
+      </button>
+      <div class="size-control" title="Font size">
+        <input type="range" id="sizeX" min="10" max="22" step="1" value="16">
+        <span class="size-readout" id="sizeXVal">16px</span>
+      </div>
+    </div>
+    <div class="preview" id="previewX">Sample translated post on X</div>
+  </section>
+
+  <section class="card" id="cardYT">
+    <div class="card-head">
+      <span class="card-title">YouTube</span>
+      <div class="toggles">
+        <label class="pill-toggle" title="Focus mode on YouTube">
+          <input type="checkbox" id="focusYT">
+          <span class="pill-btn"><span class="pill-dot"></span>Focus</span>
+        </label>
+        <label class="pill-toggle" title="Auto-translate on YouTube">
+          <input type="checkbox" id="enableYT">
+          <span class="pill-btn"><span class="pill-dot"></span>Translate</span>
+        </label>
+      </div>
+    </div>
+    <div class="card-controls">
+      <button type="button" class="color-trigger" id="colorYT" title="Text color" aria-label="Choose color for YouTube">
+        <span class="color-swatch" id="swatchYT"></span>
+      </button>
+      <div class="size-control" title="Font size">
+        <input type="range" id="sizeYT" min="10" max="22" step="1" value="16">
+        <span class="size-readout" id="sizeYTVal">16px</span>
+      </div>
+    </div>
+    <div class="preview" id="previewYT">Sample translated comment</div>
+  </section>
+
+  <div class="color-popover" id="colorPopover" hidden>
+    <div class="sv-panel" id="svPanel">
+      <div class="sv-white"></div>
+      <div class="sv-black"></div>
+      <div class="sv-cursor" id="svCursor"></div>
+    </div>
+    <input type="range" class="hue-slider" id="popoverHue" min="0" max="360" step="1" aria-label="Hue">
+    <div class="popover-hex-row">
+      <span class="popover-swatch" id="popoverSwatch"></span>
+      <input type="text" class="hex-input" id="popoverHex" value="#418B60" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX color code">
+    </div>
+  </div>
+
+  <script src="translate_logic.js"></script>
+  <script src="challenge_logic.js"></script>
+  <script src="challenge_ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

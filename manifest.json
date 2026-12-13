@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Focus Extension (YouTube & X)",
+  "version": "2.2",
+  "description": "Minimalist distraction-free YouTube & X (Twitter) with built-in customizable auto-translator",
+  "icons": {
+    "64": "icons/icon64.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://translate.googleapis.com/*",
+    "*://*.youtube.com/*",
+    "https://x.com/*",
+    "*://*.x.com/*",
+    "https://twitter.com/*",
+    "*://*.twitter.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon64.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["page_bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["shared.js", "logic.js", "yt_playlist.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://x.com/*", "*://*.x.com/*", "https://twitter.com/*", "*://*.twitter.com/*"],
+      "js": ["x_logic.js", "x_bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://x.com/*", "*://*.x.com/*", "https://twitter.com/*", "*://*.twitter.com/*"],
+      "js": ["shared.js", "challenge_logic.js", "challenge_ui.js", "x_content.js"],
+      "css": ["x_styles.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.youtube.com/*", "https://x.com/*", "*://*.x.com/*", "https://twitter.com/*", "*://*.twitter.com/*"],
+      "js": ["translate_logic.js", "translate_content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}

@@ -1,0 +1,752 @@
+/* ==========================================================================
+   YouTube Focus Extension v2.0
+   Resilient CSS-first rules using custom element tags, semantic IDs,
+   and route attributes on <html> set at document_start.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Global minimal shell: hide skeletons, left sidebar & left masthead (#start)
+   -------------------------------------------------------------------------- */
+html:not([data-ytf-focus="off"]) #home-page-skeleton,
+html:not([data-ytf-focus="off"]) #home-container-skeleton,
+html:not([data-ytf-focus="off"]) #home-chips-skeleton,
+html:not([data-ytf-focus="off"]) #guide-skeleton,
+html:not([data-ytf-focus="off"]) #watch-page-skeleton,
+html:not([data-ytf-focus="off"]) #search-page-skeleton,
+html:not([data-ytf-focus="off"]) ytd-ghost-grid-renderer {
+    display: none !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-app {
+    --ytd-mini-guide-width: 0px !important;
+    --ytd-app-drawer-width: 0px !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-page-manager#page-manager,
+html:not([data-ytf-focus="off"]) #content.ytd-app {
+    margin-left: 0 !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-mini-guide-renderer,
+html:not([data-ytf-focus="off"]) tp-yt-app-drawer#guide,
+html:not([data-ytf-focus="off"]) #guide-wrapper,
+html:not([data-ytf-focus="off"]) #guide,
+html:not([data-ytf-focus="off"]) #scrim.tp-yt-app-drawer,
+html:not([data-ytf-focus="off"]) ytd-masthead #start {
+    display: none !important;
+}
+
+/* Keep only profile avatar and notifications bell in #end */
+html:not([data-ytf-focus="off"]) ytd-masthead #container {
+    position: relative !important;
+    justify-content: flex-end !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-masthead #end ytd-button-renderer:has(a[href*="upload"]),
+html:not([data-ytf-focus="off"]) ytd-masthead #end ytd-topbar-menu-button-renderer:has(a[href*="upload"]),
+html:not([data-ytf-focus="off"]) ytd-masthead #end [data-ytf-hidden="true"] {
+    display: none !important;
+}
+
+/* Search + Playlists button container (centered on all non-home pages too) */
+html:not([data-ytf-focus="off"]) ytd-masthead #center {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+html[data-ytf-route]:not([data-ytf-route="home"]) ytd-masthead #center {
+    position: absolute !important;
+    left: calc(50% - 68px) !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(680px, calc(100vw - 260px)) !important;
+    max-width: calc(100vw - 260px) !important;
+    margin: 0 !important;
+    flex: none !important;
+    z-index: 2500 !important;
+    justify-content: center !important;
+}
+
+/* Globally hide voice search, clear (X) button, and virtual keyboard icon */
+html:not([data-ytf-focus="off"]) #voice-search-button,
+html:not([data-ytf-focus="off"]) ytd-masthead #voice-search-button,
+html:not([data-ytf-focus="off"]) yt-searchbox .ytSearchboxComponentClearButton,
+html:not([data-ytf-focus="off"]) yt-searchbox #search-clear-button,
+html:not([data-ytf-focus="off"]) ytd-searchbox #search-clear-button,
+html:not([data-ytf-focus="off"]) yt-searchbox .gsst_a,
+html:not([data-ytf-focus="off"]) ytd-searchbox .gsst_a,
+html:not([data-ytf-focus="off"]) yt-searchbox [id^="gs_ok"],
+html:not([data-ytf-focus="off"]) ytd-searchbox [id^="gs_ok"],
+html:not([data-ytf-focus="off"]) yt-searchbox [aria-label*="клавиатур" i],
+html:not([data-ytf-focus="off"]) yt-searchbox [aria-label*="keyboard" i],
+html:not([data-ytf-focus="off"]) yt-searchbox [aria-label*="очистить" i],
+html:not([data-ytf-focus="off"]) yt-searchbox [aria-label*="clear" i],
+html:not([data-ytf-focus="off"]) ytd-searchbox [aria-label*="клавиатур" i],
+html:not([data-ytf-focus="off"]) ytd-searchbox [aria-label*="keyboard" i],
+html:not([data-ytf-focus="off"]) ytd-searchbox [aria-label*="очистить" i],
+html:not([data-ytf-focus="off"]) ytd-searchbox [aria-label*="clear" i] {
+    display: none !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-masthead #center yt-searchbox,
+html:not([data-ytf-focus="off"]) ytd-masthead #center ytd-searchbox {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-masthead #center yt-searchbox > *,
+html:not([data-ytf-focus="off"]) ytd-masthead #center .ytSearchboxComponentHost,
+html:not([data-ytf-focus="off"]) ytd-masthead #center .ytSearchboxComponentSearchForm,
+html:not([data-ytf-focus="off"]) ytd-masthead #center .ytSearchboxComponentInputBox {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Hide search autocomplete / query suggestions dropdown while keeping searchbox */
+html:not([data-ytf-focus="off"]) yt-searchbox [role="listbox"],
+html:not([data-ytf-focus="off"]) ytd-searchbox [role="listbox"],
+html:not([data-ytf-focus="off"]) ytd-masthead [role="listbox"],
+html:not([data-ytf-focus="off"]) .ytSearchboxComponentSuggestionsContainer,
+html:not([data-ytf-focus="off"]) .ytSuggestionComponentSuggestion,
+html:not([data-ytf-focus="off"]) .sbdd_b,
+html:not([data-ytf-focus="off"]) .gstl_50 {
+    display: none !important;
+}
+
+/* Injected Playlists button (high-contrast explicit light & dark theme styles) */
+#ytf-playlists-btn {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    height: 40px !important;
+    padding: 0 18px !important;
+    border-radius: 20px !important;
+    font-family: "Roboto", "Arial", sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    color: #0f0f0f !important;
+    background: #f2f2f2 !important;
+    border: 1px solid rgba(0, 0, 0, 0.14) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+#ytf-playlists-btn:hover {
+    background: #e5e5e5 !important;
+}
+
+#ytf-playlists-btn:focus,
+#ytf-playlists-btn:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+html[data-ytf-kbd-tab="true"] #ytf-playlists-btn:focus-visible {
+    outline: 2px solid rgba(15, 15, 15, 0.45) !important;
+    outline-offset: 2px !important;
+}
+
+html[dark][data-ytf-kbd-tab="true"] #ytf-playlists-btn:focus-visible,
+html[data-ytf-theme="dark"][data-ytf-kbd-tab="true"] #ytf-playlists-btn:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.55) !important;
+    outline-offset: 2px !important;
+}
+
+#ytf-playlists-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: currentColor !important;
+    flex-shrink: 0 !important;
+}
+
+html[dark] #ytf-playlists-btn,
+html[data-ytf-theme="dark"] #ytf-playlists-btn,
+ytd-app[dark] #ytf-playlists-btn {
+    color: #f1f1f1 !important;
+    background: #222222 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+html[dark] #ytf-playlists-btn:hover,
+html[data-ytf-theme="dark"] #ytf-playlists-btn:hover,
+ytd-app[dark] #ytf-playlists-btn:hover {
+    background: #303030 !important;
+}
+
+html[data-ytf-route="playlists_feed"] #ytf-playlists-btn,
+html[data-ytf-route="playlist"] #ytf-playlists-btn {
+    background: #0f0f0f !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+
+html[dark][data-ytf-route="playlists_feed"] #ytf-playlists-btn,
+html[dark][data-ytf-route="playlist"] #ytf-playlists-btn,
+html[data-ytf-theme="dark"][data-ytf-route="playlists_feed"] #ytf-playlists-btn,
+html[data-ytf-theme="dark"][data-ytf-route="playlist"] #ytf-playlists-btn {
+    background: #f1f1f1 !important;
+    color: #0f0f0f !important;
+    border-color: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Home page (/) and blocked algorithmic feeds
+   -------------------------------------------------------------------------- */
+html[data-ytf-route="home"],
+html[data-ytf-route="home"] body,
+html[data-ytf-route="home"] ytd-app,
+html[data-ytf-route="blocked_feed"],
+html[data-ytf-route="blocked_feed"] body,
+html[data-ytf-route="blocked_feed"] ytd-app {
+    overflow: hidden !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+}
+
+html[data-ytf-route="home"] #masthead-skeleton,
+html[data-ytf-route="home"] ytd-page-manager,
+html[data-ytf-route="home"] ytd-browse,
+html[data-ytf-route="blocked_feed"] #masthead-skeleton,
+html[data-ytf-route="blocked_feed"] ytd-page-manager,
+html[data-ytf-route="blocked_feed"] ytd-browse,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="home"] ytd-rich-shelf-renderer,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="home"] #chips-wrapper,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="subscriptions"] ytd-rich-grid-renderer,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="subscriptions"] ytd-rich-shelf-renderer,
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="explore"],
+html:not([data-ytf-focus="off"]) ytd-browse[page-subtype="trending"] {
+    display: none !important;
+}
+
+/* Home page: strictly centered search + Playlists button, only profile & bell top-right */
+html[data-ytf-route="home"] #masthead-container.ytd-app,
+html[data-ytf-route="home"] ytd-masthead,
+html[data-ytf-route="home"] ytd-masthead #container {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    contain: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    will-change: auto !important;
+}
+
+html[data-ytf-route="home"] ytd-masthead #background {
+    display: none !important;
+}
+
+html[data-ytf-route="home"] ytd-masthead #container {
+    justify-content: flex-end !important;
+}
+
+html[data-ytf-route="home"] ytd-masthead #voice-search-button {
+    display: none !important;
+}
+
+html[data-ytf-route="home"] ytd-masthead #center {
+    position: fixed !important;
+    top: 48vh !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(640px, 90vw) !important;
+    max-width: 90vw !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: none !important;
+    z-index: 2500 !important;
+    justify-content: center !important;
+    gap: 10px !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Hide YouTube Shorts everywhere (scope expensive :has() rules off /watch)
+   -------------------------------------------------------------------------- */
+html:not([data-ytf-focus="off"]) ytd-reel-shelf-renderer,
+html:not([data-ytf-focus="off"]) ytd-rich-shelf-renderer[is-shorts],
+html:not([data-ytf-focus="off"]) ytm-shorts-lockup-view-model,
+html:not([data-ytf-focus="off"]) ytm-shorts-lockup-view-model-v2,
+html:not([data-ytf-focus="off"]) yt-tab-shape[tab-title="Shorts"],
+html:not([data-ytf-focus="off"]) ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-rich-section-renderer:has([is-shorts]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-rich-section-renderer:has(ytd-reel-shelf-renderer),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) grid-shelf-view-model:has(a[href^="/shorts/"]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-video-renderer:has(a[href^="/shorts/"]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-video-renderer:has([overlay-style="SHORTS"]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+html:not([data-ytf-focus="off"]):not([data-ytf-route="watch"]) yt-lockup-view-model:has(a[href^="/shorts/"]),
+html:not([data-ytf-focus="off"]) tp-yt-paper-tab:has([tab-title="Shorts"]),
+html:not([data-ytf-focus="off"]) ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html:not([data-ytf-focus="off"]) [data-ytf-hidden="true"] {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Search results (/results): keep clean videos/playlists, hide shelves & RD mixes
+   -------------------------------------------------------------------------- */
+html[data-ytf-route="results"] ytd-shelf-renderer,
+html[data-ytf-route="results"] ytd-horizontal-card-list-renderer,
+html[data-ytf-route="results"] ytd-exploratory-results-renderer,
+html[data-ytf-route="results"] ytd-radio-renderer,
+html[data-ytf-route="results"] ytd-playlist-renderer:has(a[href*="list=RD"]),
+html[data-ytf-route="results"] yt-lockup-view-model:has(a[href*="list=RD"]) {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Watch page (/watch): hide recommendations, keep comments & playlist panel
+   -------------------------------------------------------------------------- */
+html[data-ytf-route="watch"] #secondary #related,
+html[data-ytf-route="watch"] #secondary ytd-watch-next-secondary-results-renderer,
+html[data-ytf-route="watch"] #secondary ytd-compact-autoplay-renderer,
+html[data-ytf-route="watch"] #secondary ytd-compact-video-renderer:not(ytd-playlist-panel-renderer *),
+html[data-ytf-route="watch"] #secondary ytd-compact-radio-renderer:not(ytd-playlist-panel-renderer *),
+html[data-ytf-route="watch"] #secondary ytd-compact-playlist-renderer:not(ytd-playlist-panel-renderer *),
+html[data-ytf-route="watch"] #secondary yt-lockup-view-model:not(ytd-playlist-panel-renderer *),
+html[data-ytf-route="watch"] #secondary ytd-reel-shelf-renderer,
+html[data-ytf-route="watch"] #secondary ytd-item-section-renderer:not(:has(ytd-playlist-panel-renderer)) {
+    display: none !important;
+}
+
+/* When no active playlist is open, hide #secondary completely and center #primary */
+html[data-ytf-route="watch"]:not([data-ytf-has-playlist="true"]) ytd-watch-flexy:not([fullscreen]) #secondary {
+    display: none !important;
+}
+
+html[data-ytf-route="watch"]:not([data-ytf-has-playlist="true"]) ytd-watch-flexy:not([fullscreen]) #columns {
+    justify-content: center !important;
+}
+
+html[data-ytf-route="watch"]:not([data-ytf-has-playlist="true"]) ytd-watch-flexy:not([fullscreen]) #primary {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: min(1280px, 100%) !important;
+    padding-left: var(--ytd-margin-6x, 24px) !important;
+    padding-right: var(--ytd-margin-6x, 24px) !important;
+    box-sizing: border-box !important;
+}
+
+/* Watch playlist panel: stretch vertically down to align with collapsed description,
+   hide red progress bars & duration badges on thumbnails, and make rows compact */
+html[data-ytf-route="watch"][data-ytf-has-playlist="true"] ytd-watch-flexy:not([theater]):not([fullscreen]) {
+    --ytd-watch-flexy-panel-max-height: calc(100vh - 96px) !important;
+}
+
+html[data-ytf-route="watch"][data-ytf-has-playlist="true"] ytd-watch-flexy:not([theater]):not([fullscreen]) ytd-playlist-panel-renderer#playlist:not([hidden]):not([collapsed]) {
+    height: calc(100vh - 96px) !important;
+    max-height: calc(100vh - 96px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+html[data-ytf-route="watch"][data-ytf-has-playlist="true"] ytd-watch-flexy:not([theater]):not([fullscreen]) ytd-playlist-panel-renderer#playlist:not([hidden]):not([collapsed]) > #container {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+html[data-ytf-route="watch"][data-ytf-has-playlist="true"] ytd-watch-flexy:not([theater]):not([fullscreen]) ytd-playlist-panel-renderer#playlist:not([hidden]):not([collapsed]) > #container > .header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+    flex-shrink: 0 !important;
+}
+
+html[data-ytf-route="watch"][data-ytf-has-playlist="true"] ytd-watch-flexy:not([theater]):not([fullscreen]) ytd-playlist-panel-renderer#playlist:not([hidden]):not([collapsed]) #items.playlist-items {
+    flex: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+/* Remove red watched bar & duration badge inside playlists */
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer ytd-thumbnail-overlay-resume-playback-renderer,
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer ytd-thumbnail-overlay-time-status-renderer,
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer yt-thumbnail-overlay-progress-bar-view-model,
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer yt-thumbnail-badge-view-model,
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer badge-shape,
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer ytd-thumbnail-overlay-resume-playback-renderer,
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer ytd-thumbnail-overlay-time-status-renderer,
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer yt-thumbnail-overlay-progress-bar-view-model,
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer yt-thumbnail-badge-view-model,
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer badge-shape {
+    display: none !important;
+}
+
+/* Compact playlist video rows (style inner #container so drag-and-drop hitboxes stay exact) */
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer #container {
+    padding: 4px 8px 4px 0 !important;
+    min-height: 0 !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer #thumbnail-container,
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer ytd-thumbnail {
+    width: 76px !important;
+    min-width: 76px !important;
+    height: 42px !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer #video-title {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    max-height: 2.5em !important;
+    margin-bottom: 2px !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-playlist-panel-video-renderer #byline {
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer #container {
+    padding: 4px 0 !important;
+}
+
+html:not([data-ytf-focus="off"]) ytd-playlist-video-renderer ytd-thumbnail {
+    width: 120px !important;
+    min-width: 120px !important;
+    height: 68px !important;
+}
+
+/* Extra playlist items loaded beyond YouTube's 200-video sidebar cap */
+#ytf-playlist-extra-before,
+#ytf-playlist-extra-after,
+#ytf-playlist-page-extra {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.ytf-playlist-extra-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 4px 8px 4px 0 !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    border-radius: 4px !important;
+    color: #0f0f0f !important;
+    content-visibility: auto !important;
+    contain-intrinsic-size: auto 50px !important;
+}
+
+.ytf-playlist-page-extra-item {
+    contain-intrinsic-size: auto 76px !important;
+}
+
+.ytf-playlist-extra-item:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+}
+
+.ytf-playlist-extra-item[data-ytf-selected="true"] {
+    background: rgba(0, 0, 0, 0.08) !important;
+}
+
+html[dark] .ytf-playlist-extra-item,
+html[data-ytf-theme="dark"] .ytf-playlist-extra-item,
+ytd-app[dark] .ytf-playlist-extra-item {
+    color: #f1f1f1 !important;
+}
+
+html[dark] .ytf-playlist-extra-item:hover,
+html[data-ytf-theme="dark"] .ytf-playlist-extra-item:hover,
+ytd-app[dark] .ytf-playlist-extra-item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[dark] .ytf-playlist-extra-item[data-ytf-selected="true"],
+html[data-ytf-theme="dark"] .ytf-playlist-extra-item[data-ytf-selected="true"],
+ytd-app[dark] .ytf-playlist-extra-item[data-ytf-selected="true"] {
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.ytf-playlist-extra-index {
+    width: 24px !important;
+    flex-shrink: 0 !important;
+    text-align: center !important;
+    font-size: 12px !important;
+    color: #606060 !important;
+}
+
+html[dark] .ytf-playlist-extra-index,
+html[data-ytf-theme="dark"] .ytf-playlist-extra-index {
+    color: #aaaaaa !important;
+}
+
+.ytf-playlist-extra-thumb {
+    width: 76px !important;
+    min-width: 76px !important;
+    height: 42px !important;
+    border-radius: 6px !important;
+    object-fit: cover !important;
+    flex-shrink: 0 !important;
+    background: rgba(128, 128, 128, 0.15) !important;
+}
+
+.ytf-playlist-page-extra-item .ytf-playlist-extra-thumb {
+    width: 120px !important;
+    min-width: 120px !important;
+    height: 68px !important;
+}
+
+.ytf-playlist-extra-meta {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+.ytf-playlist-extra-title {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    font-weight: 500 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+}
+
+.ytf-playlist-page-extra-item .ytf-playlist-extra-title {
+    font-size: 15px !important;
+}
+
+.ytf-playlist-extra-author {
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    color: #606060 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+html[dark] .ytf-playlist-extra-author,
+html[data-ytf-theme="dark"] .ytf-playlist-extra-author {
+    color: #aaaaaa !important;
+}
+
+/* Hide Download and More-actions (...) in watch action bar, keep Like/Share/Save */
+html[data-ytf-route="watch"] ytd-watch-metadata #actions ytd-download-button-renderer,
+html[data-ytf-route="watch"] ytd-watch-metadata #actions ytd-menu-renderer > yt-button-shape#button-shape,
+html[data-ytf-route="watch"] ytd-watch-metadata #actions ytd-menu-renderer > tp-yt-paper-icon-button#button,
+html[data-ytf-route="watch"] ytd-watch-metadata #actions button[aria-label*="Скачать" i],
+html[data-ytf-route="watch"] ytd-watch-metadata #actions button[aria-label*="Download" i],
+html[data-ytf-route="watch"] ytd-watch-metadata #actions button[aria-label="Ещё" i],
+html[data-ytf-route="watch"] ytd-watch-metadata #actions button[aria-label*="Другие действия" i],
+html[data-ytf-route="watch"] ytd-watch-metadata #actions button[aria-label*="More actions" i] {
+    display: none !important;
+}
+
+/* Hide channel card, social links, artist concert ticket shelves, and "Video details" */
+html[data-ytf-route="watch"] ytd-video-description-infocards-section-renderer,
+html[data-ytf-route="watch"] ytd-structured-description-content-renderer > #items > *:not(ytd-macro-markers-list-renderer):not(:has(ytd-macro-markers-list-item-renderer)),
+html[data-ytf-route="watch"] ytd-ticket-shelf-renderer,
+html[data-ytf-route="watch"] yt-ticket-shelf-view-model,
+html[data-ytf-route="watch"] ytd-live-events-shelf-renderer,
+html[data-ytf-route="watch"] #ticket-shelf,
+html[data-ytf-route="watch"] [id*="ticket-shelf" i],
+html[data-ytf-route="watch"] [class*="ticket-shelf" i] {
+    display: none !important;
+}
+
+/* Hide native "Translate to ..." button inside comments (external translator handles it) */
+html:not([data-ytf-focus="off"]) ytd-tri-state-button-view-model.translate-button,
+html:not([data-ytf-focus="off"]) ytd-comment-view-model ytd-tri-state-button-view-model,
+html:not([data-ytf-focus="off"]) ytd-comment-renderer ytd-tri-state-button-view-model,
+html:not([data-ytf-focus="off"]) ytd-comment-view-model #translate-button,
+html:not([data-ytf-focus="off"]) ytd-comment-renderer #translate-button {
+    display: none !important;
+}
+
+/* Compact, readable standard-order comments layout:
+   1. Author + timestamp (#header)
+   2. Comment text + compact left-accent translation (#expander)
+   3. Like/Dislike + heart + Reply toolbar (#action-buttons / engagement bar)
+   4. Replies toggle aligned directly under comment without threadline clutter */
+html[data-ytf-route="watch"] ytd-comment-thread-renderer {
+    margin-bottom: 2px !important;
+    padding: 6px 0 4px !important;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.09) !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model {
+    padding: 1px 0 !important;
+    margin-bottom: 0 !important;
+    --ytd-comment-padding-bottom: 0px !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #body {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #author-thumbnail {
+    margin-right: 10px !important;
+    align-self: flex-start !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #author-thumbnail yt-img-shadow,
+html[data-ytf-route="watch"] ytd-comment-view-model #author-thumbnail img {
+    width: 28px !important;
+    height: 28px !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    row-gap: 2px !important;
+    min-width: 0 !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #action-menu {
+    align-self: flex-start !important;
+    flex-shrink: 0 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #header {
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #header #header-author {
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 12px !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #expander {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #expander #content,
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #expander #content-text,
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #expander .custom-translation-block {
+    max-width: 78ch !important;
+    width: 100% !important;
+    line-height: 1.38 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #action-buttons,
+html[data-ytf-route="watch"] ytd-comment-view-model #main > ytd-comment-engagement-bar {
+    margin: 2px 0 0 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model ytd-comment-engagement-bar #toolbar {
+    margin: 0 !important;
+    min-height: 22px !important;
+    height: 22px !important;
+    align-items: center !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #reply-button-end {
+    margin-left: 0 !important;
+}
+
+/* Align "N replies" flush under compact author row and remove threadline connectors */
+html[data-ytf-route="watch"] ytd-comment-thread-renderer > #replies {
+    margin-top: 1px !important;
+    padding-top: 0 !important;
+    margin-left: 38px !important;
+    padding-left: 0 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-replies-renderer {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-replies-renderer > #expander,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #expander-header,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #more-replies,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #more-replies yt-button-shape {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    min-height: 22px !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-replies-renderer .more-button,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer .less-button,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #more-replies button,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #more-replies .yt-spec-button-shape-next {
+    min-height: 22px !important;
+    height: 22px !important;
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 8px !important;
+    font-size: 12.5px !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #expander-header > :not(#more-replies):not(#less-replies):not(ytd-button-renderer):not(yt-button-renderer):not(button),
+html[data-ytf-route="watch"] ytd-comment-replies-renderer .sub-threads-curved-line,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #sub-threads-curved-line,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer .curved-line,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #curved-line,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer [class*="curved-line" i],
+html[data-ytf-route="watch"] ytd-comment-replies-renderer [id*="curved-line" i],
+html[data-ytf-route="watch"] ytd-comment-thread-renderer [class*="threadline" i],
+html[data-ytf-route="watch"] ytd-comment-thread-renderer [id*="threadline" i],
+html[data-ytf-route="watch"] ytd-comment-thread-renderer .thread-line,
+html[data-ytf-route="watch"] ytd-comment-thread-renderer #thread-line {
+    display: none !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #expander-header::before,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #expander-header::after,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer #more-replies::before,
+html[data-ytf-route="watch"] ytd-comment-replies-renderer::before {
+    display: none !important;
+    content: none !important;
+}
+
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #reply-dialog,
+html[data-ytf-route="watch"] ytd-comment-view-model #main > #edit-dialog {
+    width: 100% !important;
+}
+
+/* Player endscreen cards & up-next overlays */
+html:not([data-ytf-focus="off"]) .html5-endscreen,
+html:not([data-ytf-focus="off"]) .ytp-endscreen-content,
+html:not([data-ytf-focus="off"]) .ytp-ce-element,
+html:not([data-ytf-focus="off"]) .ytp-videowall-still,
+html:not([data-ytf-focus="off"]) .ytp-upnext,
+html:not([data-ytf-focus="off"]) .ytp-autonav-endscreen-upnext-container,
+html:not([data-ytf-focus="off"]) .ytp-pause-overlay-container,
+html:not([data-ytf-focus="off"]) .ytp-pause-overlay {
+    display: none !important;
+}
+
+/* Hide Autoplay toggle outside playlists */
+html[data-ytf-route="watch"]:not([data-ytf-has-playlist="true"]) button[data-tooltip-target-id="ytp-autonav-toggle-button"],
+html[data-ytf-route="watch"]:not([data-ytf-has-playlist="true"]) .ytp-autonav-toggle-button {
+    display: none !important;
+}

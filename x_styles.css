@@ -1,0 +1,45 @@
+/* ==========================================================================
+   X.com (Twitter) Focus Extension Styles
+   ========================================================================== */
+
+/* 1. Right sidebar: hide Trends, Who to follow, Premium, Grok; keep Search bar */
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [data-testid="trend"],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [aria-label*="Trending" i],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [aria-label*="Актуальные темы" i],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [aria-label*="Who to follow" i],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [aria-label*="Кого читать" i],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [aria-label*="You might like" i],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] [aria-label*="Grok" i],
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] aside:not(:has([data-testid="SearchBox_Search_Input"], [role="search"], form, input)),
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] section:not(:has([data-testid="SearchBox_Search_Input"], [role="search"], form, input)),
+html:not([data-xtf-focus="off"]) [data-testid="sidebarColumn"] a[href="/i/premium_sign_up"],
+html:not([data-xtf-focus="off"]) [data-testid="GrokDrawer"],
+html:not([data-xtf-focus="off"]) [data-testid="grokImgGen"] {
+    display: none !important;
+}
+
+/* 2. Left navigation clutter: hide Explore, Grok, Communities, Premium, Jobs, Creator Studio */
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href="/explore"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href="/i/grok"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href*="grok.com"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href*="/communities"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href="/i/premium_sign_up"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href*="/verified-orgs"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href="/jobs"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href*="/i/monetization"],
+html:not([data-xtf-focus="off"]) header[role="banner"] nav[role="navigation"] a[href*="creator-studio" i],
+html:not([data-xtf-focus="off"]) header[role="banner"] a[href="/i/premium_sign_up"] {
+    display: none !important;
+}
+
+/* 3. Hide Grok buttons inside tweets & footers */
+html:not([data-xtf-focus="off"]) [data-testid="tweet"] button[aria-label*="Grok" i],
+html:not([data-xtf-focus="off"]) [data-testid="tweet"] [aria-label*="Explain this post" i],
+html:not([data-xtf-focus="off"]) [data-testid="tweet"] [aria-label*="Объяснить этот пост" i] {
+    display: none !important;
+}
+
+/* 4. Hide DOM-filtered elements */
+html:not([data-xtf-focus="off"]) [data-xtf-hidden="true"] {
+    display: none !important;
+}
