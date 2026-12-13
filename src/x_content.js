@@ -49,6 +49,9 @@
     let settingsLoaded = !(typeof chrome !== 'undefined' && chrome.storage?.sync);
     let isTabUnlocked = false;
     let isChallengeOpen = false;
+    let lastChallengeOpenAt = 0;
+    let rapidReopenCount = 0;
+    let reopenBlockedUntil = 0;
     let scrolledTweetCount = 0;
     let scrollCheckTimer = null;
     let lastFollowingClickAt = 0;
@@ -90,7 +93,11 @@
         if (!focusEnabled || !settingsLoaded || isTabUnlocked || !challengeUI || isExempt) {
             return;
         }
-        if (!document.body && !document.documentElement) {
+        if (!document.body) {
+            return;
+        }
+        const now = Date.now();
+        if (now < reopenBlockedUntil) {
             return;
         }
         if (isChallengeOpen) {
@@ -99,11 +106,22 @@
                 challengeUI.OVERLAY_HOST_ID &&
                 !document.getElementById(challengeUI.OVERLAY_HOST_ID)
             ) {
+                // Prevent infinite 60fps thrashing if an adblocker or page script strips the overlay
+                if (now - lastChallengeOpenAt < 1200) {
+                    return;
+                }
                 isChallengeOpen = false;
+                rapidReopenCount += 1;
+                if (rapidReopenCount >= 3) {
+                    reopenBlockedUntil = now + 15000;
+                    rapidReopenCount = 0;
+                    return;
+                }
             } else {
                 return;
             }
         }
+        lastChallengeOpenAt = now;
         isChallengeOpen = true;
         challengeUI
             .openChallenge({
@@ -446,10 +464,19 @@
               };
           })();
 
-    const onMutations = () => {
+    const onMutations = (mutations) => {
         if (window.location.href !== lastHref) {
             syncAll();
             return;
+        }
+        if (Array.isArray(mutations) && mutations.length > 0 && challengeUI?.OVERLAY_HOST_ID) {
+            const onlyOwnOverlay = mutations.every((m) => {
+                const t = m?.target;
+                return t && (t.id === challengeUI.OVERLAY_HOST_ID || t.closest?.(`#${challengeUI.OVERLAY_HOST_ID}`));
+            });
+            if (onlyOwnOverlay) {
+                return;
+            }
         }
         scheduleSync();
     };

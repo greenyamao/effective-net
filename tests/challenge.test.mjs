@@ -557,7 +557,7 @@ test('challenge_ui.js rotates to next unsolved stage on mistake and removes solv
     const ui = ctx.globalThis.YTFChallengeUI;
     const promise = ui.openChallenge({ mode: 'full', difficulty: 'default', cancellable: true });
 
-    const host = docEl.children.find((c) => c.id === ui.OVERLAY_HOST_ID);
+    const host = body.children.find((c) => c.id === ui.OVERLAY_HOST_ID);
     const card = host.findByClass('card');
     assert.equal(card.dataset.stage, 'math');
 
@@ -585,4 +585,58 @@ test('generateCursedPhraseChallenge never repeats back-to-back across retries or
         assert.notEqual(next, prev, `Iteration ${i} must never repeat previous phrase`);
         prev = next;
     }
+});
+
+test('x_content.js does not enter a rapid reopen loop if overlay host is stripped by an adblocker', () => {
+    const challengeCalls = [];
+    const windowListeners = new Map();
+    const loc = { pathname: '/home', href: 'https://x.com/home' };
+    const docEl = { tagName: 'HTML', dataset: {}, children: [] };
+    const body = { tagName: 'BODY', dataset: {}, children: [] };
+
+    vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'x_content.js'), 'utf8'), {
+        globalThis: {
+            XTFLogic: xLogic,
+            YTFShared: shared,
+            YTFChallengeLogic: cLogic,
+            YTFChallengeUI: {
+                OVERLAY_HOST_ID: 'ytf-challenge-host',
+                openChallenge: (opts) => {
+                    challengeCalls.push(opts);
+                    return new Promise(() => {});
+                },
+                closeActiveChallenge: () => {}
+            }
+        },
+        window: {
+            innerHeight: 900,
+            location: loc,
+            addEventListener: (type, fn) => windowListeners.set(type, fn)
+        },
+        document: {
+            readyState: 'complete',
+            documentElement: docEl,
+            body,
+            // Simulate an adblocker immediately removing #ytf-challenge-host every time
+            getElementById: () => null,
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            addEventListener: () => {}
+        },
+        chrome: {
+            storage: {
+                sync: { get: (d, cb) => cb({ focusX: true, challengeDifficulty: 'cursed' }) },
+                onChanged: { addListener: () => {} }
+            }
+        },
+        requestAnimationFrame: (fn) => fn(),
+        setTimeout,
+        clearTimeout
+    });
+
+    // Simulate 50 rapid DOM syncs / popstate triggers right after open
+    for (let i = 0; i < 50; i++) {
+        windowListeners.get('popstate')?.();
+    }
+    assert.equal(challengeCalls.length, 1, 'Must not rapidly reopen overlay within cooldown when stripped');
 });

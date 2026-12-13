@@ -559,9 +559,7 @@
             host.addEventListener('keyup', stopKeyLeak, true);
             host.addEventListener('keypress', stopKeyLeak, true);
 
-            const mountParent = compact
-                ? document.body || document.documentElement
-                : document.documentElement || document.body;
+            const mountParent = document.body || document.documentElement;
             if (mountParent) {
                 mountParent.appendChild(host);
             }
