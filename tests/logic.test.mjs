@@ -7,12 +7,13 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const rootDir = path.resolve(import.meta.dirname, '..');
-const shared = require(path.join(rootDir, 'shared.js'));
-const logic = require(path.join(rootDir, 'logic.js'));
+const srcDir = path.join(rootDir, 'src');
+const shared = require(path.join(srcDir, 'shared.js'));
+const logic = require(path.join(srcDir, 'logic.js'));
 
-const SHARED_SRC = fs.readFileSync(path.join(rootDir, 'shared.js'), 'utf8');
-const YT_PLAYLIST_SRC = fs.readFileSync(path.join(rootDir, 'yt_playlist.js'), 'utf8');
-const CONTENT_SRC = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+const SHARED_SRC = fs.readFileSync(path.join(srcDir, 'shared.js'), 'utf8');
+const YT_PLAYLIST_SRC = fs.readFileSync(path.join(srcDir, 'yt_playlist.js'), 'utf8');
+const CONTENT_SRC = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
 
 function runYouTubeBundle(context) {
     vm.runInNewContext(SHARED_SRC, context);
@@ -222,41 +223,41 @@ test('manifest.json is valid MV3 with MAIN-world bridges, translator, popup, and
     assert.equal(manifest.manifest_version, 3);
     assert.ok(manifest.permissions.includes('storage'));
     assert.ok(manifest.host_permissions.includes('https://translate.googleapis.com/*'));
-    assert.equal(manifest.action.default_popup, 'popup.html');
-    assert.equal(manifest.background.service_worker, 'background.js');
+    assert.equal(manifest.action.default_popup, 'src/popup.html');
+    assert.equal(manifest.background.service_worker, 'src/background.js');
     assert.equal(manifest.content_scripts.length, 5);
 
     const bridge = manifest.content_scripts[0];
     assert.equal(bridge.run_at, 'document_start');
     assert.equal(bridge.world, 'MAIN');
-    assert.deepEqual(bridge.js, ['page_bridge.js']);
+    assert.deepEqual(bridge.js, ['src/page_bridge.js']);
 
     const cs = manifest.content_scripts[1];
     assert.equal(cs.run_at, 'document_start');
-    assert.deepEqual(cs.js, ['shared.js', 'logic.js', 'yt_playlist.js', 'content.js']);
-    assert.deepEqual(cs.css, ['styles.css']);
+    assert.deepEqual(cs.js, ['src/shared.js', 'src/logic.js', 'src/yt_playlist.js', 'src/content.js']);
+    assert.deepEqual(cs.css, ['src/styles.css']);
     assert.ok(cs.matches.includes('*://*.youtube.com/*'));
 
     const xBridge = manifest.content_scripts[2];
     assert.equal(xBridge.run_at, 'document_start');
     assert.equal(xBridge.world, 'MAIN');
-    assert.deepEqual(xBridge.js, ['x_logic.js', 'x_bridge.js']);
+    assert.deepEqual(xBridge.js, ['src/x_logic.js', 'src/x_bridge.js']);
     assert.ok(xBridge.matches.includes('*://*.x.com/*'));
 
     const xCs = manifest.content_scripts[3];
     assert.equal(xCs.run_at, 'document_start');
-    assert.deepEqual(xCs.js, ['shared.js', 'challenge_logic.js', 'challenge_ui.js', 'x_content.js']);
-    assert.deepEqual(xCs.css, ['x_styles.css']);
+    assert.deepEqual(xCs.js, ['src/shared.js', 'src/challenge_logic.js', 'src/challenge_ui.js', 'src/x_content.js']);
+    assert.deepEqual(xCs.css, ['src/x_styles.css']);
 
     const trCs = manifest.content_scripts[4];
     assert.equal(trCs.run_at, 'document_end');
-    assert.deepEqual(trCs.js, ['translate_logic.js', 'translate_content.js']);
+    assert.deepEqual(trCs.js, ['src/translate_logic.js', 'src/translate_content.js']);
     assert.ok(trCs.matches.includes('*://*.youtube.com/*'));
     assert.ok(trCs.matches.includes('*://*.x.com/*'));
 });
 
 test('styles.css has balanced braces and protects comments/playlists while hiding distractions', () => {
-    const css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
+    const css = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');
     const openBraces = (css.match(/\{/g) || []).length;
     const closeBraces = (css.match(/\}/g) || []).length;
     assert.equal(openBraces, closeBraces, 'CSS braces must be balanced');
@@ -687,7 +688,7 @@ function createMockEnvironment(initialHref) {
 
 test('content.js immediately redirects /shorts/<id> at document_start', () => {
     const env = createMockEnvironment('https://www.youtube.com/shorts/xyz987?t=12');
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     assert.deepEqual(env.replacedUrls, ['/watch?v=xyz987&t=12']);
@@ -722,7 +723,7 @@ test('content.js injects Playlists button, filters Create/Mix/Shorts, and kills 
     masthead.appendChild(end);
     mockDoc.body.appendChild(masthead);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     // 1. Home route + Playlists button injected once + Create button hidden (bell & avatar kept)
@@ -803,7 +804,7 @@ test('content.js hides non-playlist #secondary sections, intercepts /shorts/ cli
     video.setAttribute('class', 'html5-main-video');
     mockDoc.body.appendChild(video);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     // Recommendation section hidden; playlist section untouched
@@ -857,7 +858,7 @@ test('content.js detects dark/light theme and disables search input autocomplete
     searchbox.appendChild(searchInput);
     mockDoc.body.appendChild(searchbox);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     assert.equal(mockDoc.documentElement.dataset.ytfTheme, 'dark');
@@ -892,7 +893,7 @@ test('content.js hides clear, keyboard, and voice buttons while keeping submit s
     masthead.appendChild(center);
     mockDoc.body.appendChild(masthead);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     assert.equal(clearBtn.dataset.ytfHidden, 'true');
@@ -952,7 +953,7 @@ test('content.js hides download, overflow menu, channel infocards, and video det
     mockDoc.body.appendChild(meta);
     mockDoc.body.appendChild(ticketShelf);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     assert.equal(shareWrap.dataset.ytfHidden, undefined);
@@ -978,7 +979,7 @@ test('content.js hides native comment translate buttons while preserving Reply b
     comment.appendChild(replyBtn);
     mockDoc.body.appendChild(comment);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     assert.equal(translateBtn.dataset.ytfHidden, 'true');
@@ -1097,7 +1098,7 @@ test('content.js fetches and renders playlist items past YouTube 200-video sideb
         };
     };
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     // Wait briefly for async fetch chain to complete and scheduleSync() to run
@@ -1366,7 +1367,7 @@ test('page_bridge.js and content.js route extra playlist & Playlists button clic
     mockDoc.body.appendChild(app);
 
     // Load MAIN-world bridge and isolated content script into the test context
-    const bridgeCode = fs.readFileSync(path.join(rootDir, 'page_bridge.js'), 'utf8');
+    const bridgeCode = fs.readFileSync(path.join(srcDir, 'page_bridge.js'), 'utf8');
     vm.runInNewContext(bridgeCode, env.context);
     runYouTubeBundle(env.context);
 
@@ -1471,7 +1472,7 @@ test('content.js slices before/after extra items by videoId even when on #212 wi
     secondary.appendChild(panel);
     mockDoc.body.appendChild(secondary);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
     await new Promise((r) => setTimeout(r, 20));
 
@@ -1493,7 +1494,7 @@ test('page_bridge.js prefers app.resolveCommand when available', () => {
     app.resolveCommand = (cmd) => resolved.push(cmd);
     mockDoc.body.appendChild(app);
 
-    const bridgeCode = fs.readFileSync(path.join(rootDir, 'page_bridge.js'), 'utf8');
+    const bridgeCode = fs.readFileSync(path.join(srcDir, 'page_bridge.js'), 'utf8');
     vm.runInNewContext(bridgeCode, env.context);
 
     mockWindow.dispatchEvent(
@@ -1526,7 +1527,7 @@ test('content.js enables Theater mode for standalone videos and disables it for 
     watchFlexy.appendChild(sizeBtn);
     mockDoc.body.appendChild(watchFlexy);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     // 1. Standalone video automatically switches ON theater mode
@@ -1566,7 +1567,7 @@ test('content.js blurs accidental focus on Playlists button after Enter search s
     masthead.appendChild(center);
     mockDoc.body.appendChild(masthead);
 
-    const code = fs.readFileSync(path.join(rootDir, 'content.js'), 'utf8');
+    const code = fs.readFileSync(path.join(srcDir, 'content.js'), 'utf8');
     runYouTubeBundle(env.context);
 
     const playlistsBtn = mockDoc.getElementById('ytf-playlists-btn');
@@ -1768,7 +1769,7 @@ test('isPlaylistHeaderBroken detects NaN headers and styles.css respects [hidden
     assert.equal(logic.isPlaylistHeaderBroken('1 / 220'), false);
     assert.equal(logic.isPlaylistHeaderBroken(''), false);
 
-    const css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
+    const css = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');
     assert.ok(css.includes('ytd-playlist-panel-renderer#playlist:not([hidden]):not([collapsed])'));
 });
 

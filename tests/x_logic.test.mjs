@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const rootDir = path.resolve(import.meta.dirname, '..');
+const rootDir = path.resolve(import.meta.dirname, '..', 'src');
 const shared = require(path.join(rootDir, 'shared.js'));
 const xLogic = require(path.join(rootDir, 'x_logic.js'));
 
