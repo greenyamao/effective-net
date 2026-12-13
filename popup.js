@@ -12,6 +12,7 @@
     const SETTING_KEYS = [
         'focusYT',
         'focusX',
+        'challengeDifficulty',
         'enableX',
         'enableYT',
         'colorX',
@@ -91,6 +92,24 @@
         const colorBtnX = document.getElementById('colorX');
         const colorBtnYT = document.getElementById('colorYT');
         const rateLimitBanner = document.getElementById('rateLimitBanner');
+        const diffDefaultBtn = document.getElementById('diffDefault');
+        const diffCursedBtn = document.getElementById('diffCursed');
+
+        const syncDifficultyUI = (diff) => {
+            const clean = tLogic.sanitizeDifficulty ? tLogic.sanitizeDifficulty(diff) : diff === 'cursed' ? 'cursed' : 'default';
+            diffDefaultBtn?.classList.toggle('is-active', clean === 'default');
+            diffCursedBtn?.classList.toggle('is-active', clean === 'cursed');
+        };
+
+        const setDifficulty = (diff) => {
+            const clean = tLogic.sanitizeDifficulty ? tLogic.sanitizeDifficulty(diff) : diff === 'cursed' ? 'cursed' : 'default';
+            currentState.challengeDifficulty = clean;
+            syncDifficultyUI(clean);
+            saveToStorage({ challengeDifficulty: clean });
+        };
+
+        diffDefaultBtn?.addEventListener('click', () => setDifficulty('default'));
+        diffCursedBtn?.addEventListener('click', () => setDifficulty('cursed'));
 
         if (rateLimitBanner && typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
             try {
@@ -196,6 +215,11 @@
             currentState = {
                 ...DEFAULTS,
                 ...items,
+                challengeDifficulty: tLogic.sanitizeDifficulty
+                    ? tLogic.sanitizeDifficulty(items.challengeDifficulty)
+                    : items.challengeDifficulty === 'cursed'
+                      ? 'cursed'
+                      : 'default',
                 sizeX: tLogic.clampFontSize(items.sizeX, DEFAULTS.sizeX),
                 sizeYT: tLogic.clampFontSize(items.sizeYT, DEFAULTS.sizeYT),
                 colorX: tLogic.sanitizeHexColor(items.colorX, DEFAULTS.colorX),
@@ -212,6 +236,7 @@
                 }
             }
 
+            syncDifficultyUI(currentState.challengeDifficulty);
             syncPlatformCardUI('X', currentState);
             syncPlatformCardUI('YT', currentState);
         };
@@ -310,8 +335,12 @@
                 closePopover();
                 globalThis.YTFChallengeUI.openChallenge({
                     mode: 'full',
+                    difficulty: currentState.challengeDifficulty || 'default',
                     title: id === 'focusX' ? 'Disable X Focus' : 'Disable YT Focus',
-                    subtitle: 'Complete 3 steps to disable Focus mode:',
+                    subtitle:
+                        currentState.challengeDifficulty === 'cursed'
+                            ? 'Survive the Cursed Gauntlet to disable Focus:'
+                            : 'Complete 3 steps to disable Focus mode:',
                     cancellable: true,
                     compact: true
                 }).then((passed) => {

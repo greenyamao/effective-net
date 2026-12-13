@@ -336,3 +336,244 @@ test('isExemptXChallengeRoute exempts only user profiles and individual posts, t
     assert.equal(challengeCalls.length, 1, 'Navigating from exempt post to /home must trigger entry challenge');
     assert.equal(challengeCalls[0].mode, 'full');
 });
+
+test('Cursed mode generates exact-integer calculus/algebra problems and valid 3x3x3 Rubik Cube moves', () => {
+    // 1. Verify all 5 cursed math types produce integer answers and pass validateMathInput
+    for (let t = 0; t < 5; t++) {
+        let first = true;
+        const rng = () => {
+            if (first) {
+                first = false;
+                return (t + 0.1) / 5;
+            }
+            return 0.42;
+        };
+        const m = cLogic.generateCursedMathChallenge(rng);
+        assert.equal(m.kind, 'cursed_math');
+        assert.ok(Number.isInteger(m.answer), `Cursed math type ${t} must have an integer answer`);
+        assert.ok(m.prompt.length > 5);
+        assert.equal(cLogic.validateMathInput(String(m.answer), m.answer), true);
+        assert.equal(cLogic.validateMathInput(String(m.answer + 1), m.answer), false);
+    }
+
+    const p = cLogic.generateCursedPhraseChallenge(() => 0);
+    assert.equal(p.kind, 'cursed_phrase');
+    assert.ok(p.phrase.length > 25);
+
+    const cursedScroll = cLogic.generateScrollChallenge(() => 0.1, 'cursed');
+    assert.equal(cursedScroll.kind, 'cursed_math');
+
+    // 2. Verify 3D Rubik's Cube group laws: M * M' = I, M^4 = I, (R U R' U')^6 = I
+    const solved = cLogic.createSolvedCube();
+    assert.equal(cLogic.isCubeSolved(solved), true);
+
+    for (const move of cLogic.CUBE_MOVES) {
+        const once = cLogic.applyCubeMove(solved, move);
+        assert.equal(cLogic.isCubeSolved(once), false, `Single move ${move} must scramble cube`);
+
+        const back = cLogic.applyCubeMove(once, cLogic.invertCubeMove(move));
+        assert.equal(cLogic.isCubeSolved(back), true, `${move} followed by inverse must solve cube`);
+
+        let four = solved;
+        for (let i = 0; i < 4; i++) four = cLogic.applyCubeMove(four, move);
+        assert.equal(cLogic.isCubeSolved(four), true, `${move}^4 must return to solved state`);
+    }
+
+    // Classic sexy move commutator (R U R' U') has exact order 6
+    let sexy = solved;
+    for (let rep = 0; rep < 6; rep++) {
+        for (const m of ['R', 'U', "R'", "U'"]) {
+            sexy = cLogic.applyCubeMove(sexy, m);
+        }
+        if (rep < 5) {
+            assert.equal(cLogic.isCubeSolved(sexy), false);
+        }
+    }
+    assert.equal(cLogic.isCubeSolved(sexy), true, "(R U R' U')^6 must return to solved state");
+
+    // 3. Reversing scrambleCube(4) moves solves the cube
+    const { cube: scrambled, moves } = cLogic.scrambleCube(4, () => 0.37);
+    assert.equal(moves.length, 4);
+    assert.equal(cLogic.isCubeSolved(scrambled), false);
+    let unscrambled = scrambled;
+    for (let i = moves.length - 1; i >= 0; i--) {
+        unscrambled = cLogic.applyCubeMove(unscrambled, cLogic.invertCubeMove(moves[i]));
+    }
+    assert.equal(cLogic.isCubeSolved(unscrambled), true, 'Reversing scramble moves must solve the cube');
+});
+
+test('x_content.js passes challengeDifficulty: cursed from chrome.storage.sync to openChallenge', () => {
+    const challengeCalls = [];
+    const loc = { pathname: '/home', href: 'https://x.com/home' };
+    const docEl = { tagName: 'HTML', dataset: {}, children: [] };
+    const body = { tagName: 'BODY', dataset: {}, children: [] };
+
+    vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'x_content.js'), 'utf8'), {
+        globalThis: {
+            XTFLogic: xLogic,
+            YTFShared: shared,
+            YTFChallengeLogic: cLogic,
+            YTFChallengeUI: {
+                openChallenge: (opts) => {
+                    challengeCalls.push(opts);
+                    return Promise.resolve(true);
+                },
+                closeActiveChallenge: () => {}
+            }
+        },
+        window: {
+            innerHeight: 900,
+            location: loc,
+            addEventListener: () => {}
+        },
+        document: {
+            readyState: 'complete',
+            documentElement: docEl,
+            body,
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            addEventListener: () => {}
+        },
+        chrome: {
+            storage: {
+                sync: { get: (d, cb) => cb({ focusX: true, challengeDifficulty: 'cursed' }) },
+                onChanged: { addListener: () => {} }
+            }
+        },
+        requestAnimationFrame: (fn) => fn(),
+        setTimeout,
+        clearTimeout
+    });
+
+    assert.equal(challengeCalls.length, 1);
+    assert.equal(challengeCalls[0].difficulty, 'cursed');
+});
+
+test('generateMicroColorChallenge creates 3x3 grid with a 2-unit single-channel RGB micro-shade difference', () => {
+    const c = cLogic.generateMicroColorChallenge(() => 0.4);
+    assert.equal(c.kind, 'micro_color');
+    assert.equal(c.tiles.length, 9);
+    assert.match(c.baseHex, /^#[0-9A-F]{6}$/);
+    assert.match(c.oddHex, /^#[0-9A-F]{6}$/);
+    assert.notEqual(c.baseHex, c.oddHex);
+
+    const oddCount = c.tiles.filter((t) => t === c.oddHex).length;
+    const baseCount = c.tiles.filter((t) => t === c.baseHex).length;
+    assert.equal(oddCount, 1);
+    assert.equal(baseCount, 8);
+    assert.equal(c.tiles[c.oddIndex], c.oddHex);
+
+    const parseRgb = (hex) => [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16)
+    ];
+    const bRgb = parseRgb(c.baseHex);
+    const oRgb = parseRgb(c.oddHex);
+    const diffs = [0, 1, 2].map((i) => Math.abs(bRgb[i] - oRgb[i]));
+    assert.equal(diffs.reduce((s, d) => s + d, 0), 2, 'Odd tile must differ by exactly +-2 in a single RGB channel');
+});
+
+test('challenge_ui.js rotates to next unsolved stage on mistake and removes solved stages from pool', async () => {
+    class MockEl {
+        constructor(tag) {
+            this.tagName = tag.toUpperCase();
+            this.id = '';
+            this.className = '';
+            this.textContent = '';
+            this.value = '';
+            this.disabled = false;
+            this.dataset = {};
+            this.style = { cssText: '', overflow: '', minHeight: '', color: '' };
+            this.children = [];
+            this.parentElement = null;
+            this.listeners = new Map();
+            this.classList = {
+                add: (...cls) => {
+                    const set = new Set((this.className || '').split(/\s+/).filter(Boolean));
+                    cls.forEach((c) => set.add(c));
+                    this.className = Array.from(set).join(' ');
+                },
+                remove: (...cls) => {
+                    const set = new Set((this.className || '').split(/\s+/).filter(Boolean));
+                    cls.forEach((c) => set.delete(c));
+                    this.className = Array.from(set).join(' ');
+                },
+                contains: (c) => (this.className || '').split(/\s+/).includes(c)
+            };
+        }
+        get firstChild() {
+            return this.children[0] || null;
+        }
+        appendChild(c) {
+            c.parentElement = this;
+            this.children.push(c);
+            return c;
+        }
+        remove() {
+            if (this.parentElement) {
+                this.parentElement.children = this.parentElement.children.filter((x) => x !== this);
+                this.parentElement = null;
+            }
+        }
+        addEventListener(type, fn) {
+            if (!this.listeners.has(type)) this.listeners.set(type, []);
+            this.listeners.get(type).push(fn);
+        }
+        removeEventListener(type, fn) {
+            const arr = this.listeners.get(type);
+            if (arr) this.listeners.set(type, arr.filter((f) => f !== fn));
+        }
+        click() {
+            for (const fn of this.listeners.get('click') || []) fn({ preventDefault() {}, stopPropagation() {} });
+        }
+        focus() {}
+        findByClass(cls) {
+            for (const c of this.children) {
+                if (c.classList.contains(cls)) return c;
+                const deep = c.findByClass(cls);
+                if (deep) return deep;
+            }
+            return null;
+        }
+    }
+
+    const docEl = new MockEl('html');
+    const body = new MockEl('body');
+    docEl.appendChild(body);
+
+    const ctx = {
+        globalThis: { YTFChallengeLogic: cLogic },
+        document: {
+            documentElement: docEl,
+            body,
+            createElement: (t) => new MockEl(t)
+        },
+        setTimeout,
+        clearTimeout
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'challenge_ui.js'), 'utf8'), ctx);
+
+    const ui = ctx.globalThis.YTFChallengeUI;
+    const promise = ui.openChallenge({ mode: 'full', difficulty: 'default', cancellable: true });
+
+    const host = docEl.children.find((c) => c.id === ui.OVERLAY_HOST_ID);
+    const card = host.findByClass('card');
+    assert.equal(card.dataset.stage, 'math');
+
+    // Submit wrong math answer -> should rotate to 'phrase' after ~750ms
+    card.findByClass('text-input').value = '999999';
+    card.findByClass('btn-primary').click();
+    await new Promise((r) => setTimeout(r, 820));
+    assert.equal(card.dataset.stage, 'phrase', 'Wrong math answer must rotate to phrase stage');
+
+    // Solve 'phrase' -> removes 'phrase' from pool, advances to 'grid'
+    const phraseText = card.findByClass('prompt-box').textContent;
+    card.findByClass('text-input').value = phraseText;
+    card.findByClass('btn-primary').click();
+    assert.equal(card.dataset.stage, 'grid', 'Solving phrase must remove it and advance to grid');
+
+    // Cleanly cancel so no timers stay open
+    ui.closeActiveChallenge();
+    assert.equal(await promise, false);
+});

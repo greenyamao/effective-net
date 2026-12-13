@@ -21,6 +21,48 @@
     const GRID_SIZE = 5;
     const GRID_SEQUENCE_LENGTH = 4;
     const SCROLL_POST_LIMIT = 25;
+    const CURSED_RUNAWAY_HITS = 5;
+    const CURSED_RUBIK_SCRAMBLE_STEPS = 4;
+
+    const CURSED_PHRASES = [
+        'I solemnly swear my dopamine receptors consent to this algorithmic lobotomy',
+        'By typing this I forfeit 17 minutes of my mortal lifespan to hot takes',
+        'I acknowledge that touching grass was an option and I actively rejected it',
+        'My frontal lobe has signed Form 404-B authorizing temporary brainrot',
+        'Yes officer I voluntarily opened this feed for pure intellectual suffering',
+        'I hereby trade my remaining circadian rhythm for three unhinged threads'
+    ];
+
+    const RUNAWAY_TAUNTS = [
+        'Too slow.',
+        'Nice reflexes, grandma.',
+        'Cardio for your wrist.',
+        'Skill issue detected.',
+        'Almost had it!',
+        'Just close the tab tbh.',
+        'Are you even trying?',
+        'Okay, getting tired...'
+    ];
+
+    const CUBE_MOVES = ['U', "U'", 'D', "D'", 'F', "F'", 'B', "B'", 'L', "L'", 'R', "R'"];
+
+    const FACE_NORMALS = {
+        R: [1, 0, 0],
+        L: [-1, 0, 0],
+        U: [0, 1, 0],
+        D: [0, -1, 0],
+        F: [0, 0, 1],
+        B: [0, 0, -1]
+    };
+
+    const NORMAL_TO_FACE = {
+        '1,0,0': 'R',
+        '-1,0,0': 'L',
+        '0,1,0': 'U',
+        '0,-1,0': 'D',
+        '0,0,1': 'F',
+        '0,0,-1': 'B'
+    };
 
     const X_RESERVED_FIRST_SEGMENTS = new Set([
         'home',
@@ -149,11 +191,297 @@
     }
 
     /**
+     * Generates a cursed calculus / algebra / matrix problem with an exact integer answer.
+     * @param {() => number} [rng=Math.random]
+     * @returns {{ kind: 'cursed_math', prompt: string, hint: string, answer: number }}
+     */
+    function generateCursedMathChallenge(rng = Math.random) {
+        const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+        const typeIdx = Math.floor(rng() * 5) % 5;
+
+        if (typeIdx === 0) {
+            // Definite integral: ∫_0^a (3x² + 2b·x) dx = a³ + b·a²
+            const a = randInt(3, 6);
+            const b = randInt(2, 7);
+            const answer = a * a * a + b * a * a;
+            return {
+                kind: 'cursed_math',
+                prompt: `∫₀^${a} (3x² + ${2 * b}x) dx = ?`,
+                hint: 'Definite integral — exact integer result',
+                answer
+            };
+        }
+
+        if (typeIdx === 1) {
+            // Derivative at x = k: d/dx (a·x³ - b·x² + c·x) at x = k -> 3a·k² - 2b·k + c
+            const a = randInt(2, 5);
+            const b = randInt(2, 6);
+            const c = randInt(3, 15);
+            const k = randInt(2, 4);
+            const answer = 3 * a * k * k - 2 * b * k + c;
+            return {
+                kind: 'cursed_math',
+                prompt: `d/dx (${a}x³ − ${b}x² + ${c}x) |ₓ₌${k} = ?`,
+                hint: `Evaluate derivative at x = ${k}`,
+                answer
+            };
+        }
+
+        if (typeIdx === 2) {
+            // Quadratic with two distinct positive integer roots: x² - (r1+r2)x + r1*r2 = 0 -> larger root
+            const r1 = randInt(3, 11);
+            const r2 = randInt(r1 + 2, 19);
+            const sum = r1 + r2;
+            const prod = r1 * r2;
+            return {
+                kind: 'cursed_math',
+                prompt: `x² − ${sum}x + ${prod} = 0`,
+                hint: 'Enter the LARGER root x',
+                answer: r2
+            };
+        }
+
+        if (typeIdx === 3) {
+            // 2x2 matrix determinant + square: det([[a, b], [c, d]]) + k²
+            const a = randInt(7, 16);
+            const b = randInt(3, 9);
+            const c = randInt(2, 8);
+            const d = randInt(6, 14);
+            const k = randInt(4, 11);
+            const answer = a * d - b * c + k * k;
+            return {
+                kind: 'cursed_math',
+                prompt: `det [[${a}, ${b}], [${c}, ${d}]] + ${k}² = ?`,
+                hint: '2×2 determinant plus square',
+                answer
+            };
+        }
+
+        // Linear equation with clean integer root: a(x - m) + b = c·x + d
+        const x = randInt(4, 18);
+        const a = randInt(5, 11);
+        const c = randInt(2, a - 2);
+        const shift = randInt(3, 15);
+        const rhsConst = (a - c) * x + shift;
+        return {
+            kind: 'cursed_math',
+            prompt: `${a}x + ${shift} = ${c}x + ${rhsConst}`,
+            hint: 'Solve for x',
+            answer: x
+        };
+    }
+
+    /**
+     * Picks an absurd dramatic confession phrase for Cursed mode.
+     * @param {() => number} [rng=Math.random]
+     * @returns {{ kind: 'cursed_phrase', phrase: string }}
+     */
+    function generateCursedPhraseChallenge(rng = Math.random) {
+        const idx = Math.floor(rng() * CURSED_PHRASES.length) % CURSED_PHRASES.length;
+        return { kind: 'cursed_phrase', phrase: CURSED_PHRASES[idx] };
+    }
+
+    /**
+     * Generates a 3x3 micro-shade color challenge where 1 tile differs by a tiny +-2 RGB channel delta.
+     * @param {() => number} [rng=Math.random]
+     * @returns {{ kind: 'micro_color', baseHex: string, oddHex: string, oddIndex: number, tiles: string[] }}
+     */
+    function generateMicroColorChallenge(rng = Math.random) {
+        const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+        const toHex = (r, g, b) =>
+            '#' +
+            [r, g, b]
+                .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
+                .join('')
+                .toUpperCase();
+
+        const r = randInt(55, 195);
+        const g = randInt(55, 195);
+        const b = randInt(55, 195);
+        const channel = Math.floor(rng() * 3) % 3;
+        const delta = rng() < 0.5 ? 2 : -2;
+        const oddRgb = [r, g, b];
+        oddRgb[channel] = Math.max(0, Math.min(255, oddRgb[channel] + delta));
+
+        const baseHex = toHex(r, g, b);
+        const oddHex = toHex(oddRgb[0], oddRgb[1], oddRgb[2]);
+        const oddIndex = Math.floor(rng() * 9) % 9;
+        const tiles = [];
+        for (let i = 0; i < 9; i++) {
+            tiles.push(i === oddIndex ? oddHex : baseHex);
+        }
+        return { kind: 'micro_color', baseHex, oddHex, oddIndex, tiles };
+    }
+
+    /**
+     * Creates a solved 3x3x3 Rubik's Cube represented as 27 cubies with 3D coords and face stickers.
+     * @returns {Array<{ id: number, x: number, y: number, z: number, stickers: Record<string, string> }>}
+     */
+    function createSolvedCube() {
+        const cubies = [];
+        let id = 0;
+        for (let x = -1; x <= 1; x++) {
+            for (let y = -1; y <= 1; y++) {
+                for (let z = -1; z <= 1; z++) {
+                    const stickers = {};
+                    if (y === 1) stickers.U = 'U';
+                    if (y === -1) stickers.D = 'D';
+                    if (z === 1) stickers.F = 'F';
+                    if (z === -1) stickers.B = 'B';
+                    if (x === -1) stickers.L = 'L';
+                    if (x === 1) stickers.R = 'R';
+                    cubies.push({ id: id++, x, y, z, stickers });
+                }
+            }
+        }
+        return cubies;
+    }
+
+    function rotateVecForMove(v, move) {
+        const [x, y, z] = v;
+        switch (move) {
+            case 'R':
+            case "L'":
+                return [x, z, -y];
+            case "R'":
+            case 'L':
+                return [x, -z, y];
+            case 'U':
+            case "D'":
+                return [-z, y, x];
+            case "U'":
+            case 'D':
+                return [z, y, -x];
+            case 'F':
+            case "B'":
+                return [y, -x, z];
+            case "F'":
+            case 'B':
+                return [-y, x, z];
+            default:
+                return [x, y, z];
+        }
+    }
+
+    function isCubieInMoveLayer(cubie, move) {
+        const face = move[0];
+        if (face === 'R') return cubie.x === 1;
+        if (face === 'L') return cubie.x === -1;
+        if (face === 'U') return cubie.y === 1;
+        if (face === 'D') return cubie.y === -1;
+        if (face === 'F') return cubie.z === 1;
+        if (face === 'B') return cubie.z === -1;
+        return false;
+    }
+
+    /**
+     * Returns a new 3x3x3 Rubik's Cube state after applying one standard move (U/D/F/B/L/R or prime ').
+     * @param {Array} cube
+     * @param {string} move
+     * @returns {Array}
+     */
+    function applyCubeMove(cube, move) {
+        if (!Array.isArray(cube) || !CUBE_MOVES.includes(move)) {
+            return cube;
+        }
+        return cube.map((cubie) => {
+            if (!isCubieInMoveLayer(cubie, move)) {
+                return {
+                    id: cubie.id,
+                    x: cubie.x,
+                    y: cubie.y,
+                    z: cubie.z,
+                    stickers: { ...cubie.stickers }
+                };
+            }
+            const [nx, ny, nz] = rotateVecForMove([cubie.x, cubie.y, cubie.z], move);
+            const nextStickers = {};
+            for (const [face, color] of Object.entries(cubie.stickers)) {
+                const normal = FACE_NORMALS[face];
+                const [rx, ry, rz] = rotateVecForMove(normal, move);
+                const nextFace = NORMAL_TO_FACE[`${rx},${ry},${rz}`];
+                if (nextFace) {
+                    nextStickers[nextFace] = color;
+                }
+            }
+            return { id: cubie.id, x: nx, y: ny, z: nz, stickers: nextStickers };
+        });
+    }
+
+    /**
+     * Returns the inverse of a standard Rubik's Cube move (e.g. "R" <-> "R'").
+     * @param {string} move
+     * @returns {string}
+     */
+    function invertCubeMove(move) {
+        if (!move) return '';
+        return move.endsWith("'") ? move[0] : `${move}'`;
+    }
+
+    /**
+     * Checks whether all 6 faces of a 3x3x3 Rubik's Cube have uniform sticker colors.
+     * @param {Array} cube
+     * @returns {boolean}
+     */
+    function isCubeSolved(cube) {
+        if (!Array.isArray(cube) || cube.length !== 27) {
+            return false;
+        }
+        const faces = [
+            { name: 'U', axis: 'y', val: 1 },
+            { name: 'D', axis: 'y', val: -1 },
+            { name: 'F', axis: 'z', val: 1 },
+            { name: 'B', axis: 'z', val: -1 },
+            { name: 'L', axis: 'x', val: -1 },
+            { name: 'R', axis: 'x', val: 1 }
+        ];
+        for (const f of faces) {
+            let expected = null;
+            let count = 0;
+            for (const cubie of cube) {
+                if (cubie[f.axis] === f.val) {
+                    const color = cubie.stickers[f.name];
+                    if (!color) return false;
+                    if (expected === null) expected = color;
+                    else if (color !== expected) return false;
+                    count += 1;
+                }
+            }
+            if (count !== 9) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Scrambles a solved 3x3x3 Rubik's Cube with `steps` non-cancelling moves (guaranteed solvable).
+     * @param {number} [steps=CURSED_RUBIK_SCRAMBLE_STEPS]
+     * @param {() => number} [rng=Math.random]
+     * @returns {{ cube: Array, moves: string[] }}
+     */
+    function scrambleCube(steps = CURSED_RUBIK_SCRAMBLE_STEPS, rng = Math.random) {
+        let cube = createSolvedCube();
+        const moves = [];
+        let lastFace = '';
+        for (let i = 0; i < steps; i++) {
+            const candidates = CUBE_MOVES.filter((m) => m[0] !== lastFace);
+            const pick = candidates[Math.floor(rng() * candidates.length) % candidates.length];
+            cube = applyCubeMove(cube, pick);
+            moves.push(pick);
+            lastFace = pick[0];
+        }
+        return { cube, moves };
+    }
+
+    /**
      * Generates a lighter 1-step keyboard-only challenge (math or phrase) for scroll checks.
      * @param {() => number} [rng=Math.random]
-     * @returns {{ kind: 'math', prompt: string, answer: number } | { kind: 'phrase', phrase: string }}
+     * @param {'default' | 'cursed'} [difficulty='default']
+     * @returns {{ kind: string, prompt?: string, phrase?: string, hint?: string, answer?: number }}
      */
-    function generateScrollChallenge(rng = Math.random) {
+    function generateScrollChallenge(rng = Math.random, difficulty = 'default') {
+        if (difficulty === 'cursed') {
+            return rng() < 0.5 ? generateCursedMathChallenge(rng) : generateCursedPhraseChallenge(rng);
+        }
         return rng() < 0.5 ? generateMathChallenge(rng) : generatePhraseChallenge(rng);
     }
 
@@ -199,13 +527,26 @@
         GRID_SIZE,
         GRID_SEQUENCE_LENGTH,
         SCROLL_POST_LIMIT,
+        CURSED_RUNAWAY_HITS,
+        CURSED_RUBIK_SCRAMBLE_STEPS,
         PHRASES,
+        CURSED_PHRASES,
+        RUNAWAY_TAUNTS,
+        CUBE_MOVES,
         generateMathChallenge,
         generatePhraseChallenge,
+        generateCursedMathChallenge,
+        generateCursedPhraseChallenge,
+        generateMicroColorChallenge,
         validateMathInput,
         validatePhraseInput,
         generateGridSequence,
         generateScrollChallenge,
+        createSolvedCube,
+        applyCubeMove,
+        invertCubeMove,
+        isCubeSolved,
+        scrambleCube,
         isExemptXChallengeRoute
     };
 });

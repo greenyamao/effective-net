@@ -18,6 +18,7 @@
     const DEFAULT_SETTINGS = {
         focusYT: true,
         focusX: true,
+        challengeDifficulty: 'default',
         enableX: true,
         enableYT: true,
         colorX: '#418b60',
@@ -26,6 +27,15 @@
         sizeYT: 16,
         targetLang: 'ru'
     };
+
+    /**
+     * Normalizes challenge difficulty to 'default' or 'cursed'.
+     * @param {string} value
+     * @returns {'default' | 'cursed'}
+     */
+    function sanitizeDifficulty(value) {
+        return value === 'cursed' ? 'cursed' : 'default';
+    }
 
     const LANGUAGES = {
         af: 'Afrikaans', sq: 'Albanian', am: 'Amharic', ar: 'Arabic', hy: 'Armenian',
@@ -261,6 +271,7 @@
         MAX_FONT_SIZE_PX,
         DEFAULT_SETTINGS,
         LANGUAGES,
+        sanitizeDifficulty,
         clampFontSize,
         sanitizeHexColor,
         hexToHsv,

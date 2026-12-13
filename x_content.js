@@ -45,6 +45,7 @@
 
     let lastHref = '';
     let focusEnabled = true;
+    let challengeDifficulty = 'default';
     let isTabUnlocked = false;
     let isChallengeOpen = false;
     let scrolledTweetCount = 0;
@@ -106,6 +107,7 @@
         challengeUI
             .openChallenge({
                 mode: 'full',
+                difficulty: challengeDifficulty,
                 title: 'X Focus Gate',
                 subtitle: 'Solve to open X:',
                 cancellable: false
@@ -150,6 +152,7 @@
             challengeUI
                 .openChallenge({
                     mode: 'scroll',
+                    difficulty: challengeDifficulty,
                     title: 'Scroll Check',
                     subtitle: `You scrolled ${challengeLogic.SCROLL_POST_LIMIT} posts. Type to continue:`,
                     cancellable: false
@@ -471,12 +474,17 @@
     );
 
     if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
-        chrome.storage.sync.get({ focusX: true }, (items) => {
+        chrome.storage.sync.get({ focusX: true, challengeDifficulty: 'default' }, (items) => {
+            challengeDifficulty = items?.challengeDifficulty === 'cursed' ? 'cursed' : 'default';
             applyFocusState(items?.focusX !== false);
         });
         chrome.storage.onChanged?.addListener?.((changes, areaName) => {
             if (areaName && areaName !== 'sync') {
                 return;
+            }
+            if (changes && Object.prototype.hasOwnProperty.call(changes, 'challengeDifficulty')) {
+                challengeDifficulty =
+                    changes.challengeDifficulty.newValue === 'cursed' ? 'cursed' : 'default';
             }
             if (changes && Object.prototype.hasOwnProperty.call(changes, 'focusX')) {
                 applyFocusState(changes.focusX.newValue !== false);

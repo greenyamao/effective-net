@@ -34,7 +34,54 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-bottom: 6px;
+}
+
+.difficulty-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 8px;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    flex: 1 1 auto;
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.seg-btn {
+    height: 22px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.seg-btn:hover {
+    color: var(--text);
+}
+
+.seg-btn.is-active {
+    background: #1f1f24;
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--text);
+}
+
+.seg-btn-cursed.is-active {
+    background: rgba(220, 38, 38, 0.22);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
 }
 
 .rate-limit-banner[hidden] {
