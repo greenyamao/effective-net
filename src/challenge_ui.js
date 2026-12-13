@@ -679,6 +679,8 @@
 
                     const input = document.createElement('input');
                     input.type = 'text';
+                    input.id = 'ytf-challenge-input';
+                    input.name = 'ytf-challenge-input';
                     input.className = 'text-input';
                     input.autocomplete = 'off';
                     input.spellcheck = false;
@@ -814,6 +816,8 @@
 
                     const fileInput = document.createElement('input');
                     fileInput.type = 'file';
+                    fileInput.id = 'ytf-challenge-file';
+                    fileInput.name = 'ytf-challenge-file';
                     fileInput.accept = 'image/*';
                     fileInput.className = 'upload-input';
 
