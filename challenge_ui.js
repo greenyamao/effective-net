@@ -95,6 +95,12 @@
             color: #f4f4f5;
             line-height: 1.4;
         }
+        .card.is-cursed .prompt-phrase {
+            font-size: 11.5px;
+            line-height: 1.45;
+            text-align: left;
+            color: #e4e4e7;
+        }
         .text-input {
             width: 100%;
             height: 32px;

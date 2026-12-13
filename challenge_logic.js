@@ -25,26 +25,22 @@
     const CURSED_RUBIK_SCRAMBLE_STEPS = 4;
 
     const CURSED_PHRASES = [
-        'I solemnly swear my fried dopamine receptors consent to this algorithmic lobotomy and I will not blame society when I wake up at 4 AM with zero accomplishments',
-        'By typing this confession I voluntarily forfeit 45 minutes of my finite mortal lifespan to argue with bots and watch strangers have public meltdowns',
-        'I acknowledge that touching grass, calling my mom, and drinking actual water were all valid options today and I looked each of them in the eye and chose violence',
-        'I will not get baited into reading a 19-part thread written by an anime avatar explaining why sleeping is actually a government psyop',
-        'My ancestors survived plagues, famines, and ice ages without antibiotics just so their descendant could sit hunched like a shrimp refreshing a timeline at midnight',
-        'Yes officer I am fully aware I opened this app thirty seconds after closing it because my brain has the object permanence of a concussed goldfish',
-        'I hereby sign Form 404-B authorizing temporary brainrot and solemnly promise I will not spend two hours gooning to weird Japanese cartoons instead of doing my work',
-        'Every time I open this cursed feed a tiny Victorian ghost inside my skull sighs deeply, puts out his candle, and loses another shred of hope for my future',
-        'Listen to me carefully: nobody on this website has ever had a normal day, nothing good has happened in the replies since 2014, and yet here I am typing a paragraph to get in',
-        'My therapist thinks I am doing breathing exercises right now while I am actually fighting a browser extension for the right to ruin my own evening',
-        'If I die tragically tonight please tell the paramedics I was doing important research and definitely not doomscrolling hot takes until my retinas detached',
-        'I confess before witnesses that my frontal lobe has left the building, my willpower is currently on life support, and I am entering this digital dumpster fire by choice',
-        'One day historians will excavate my browser history, stare silently at the screen for five full minutes, and quietly bury the hard drive back underground',
-        'I promise not to click any suspicious link, not to fall for obvious ragebait, and not to emerge three hours later wondering what year it is and why my back hurts',
-        'I solemnly swear I am not opening this app to scroll through thirsty cosplay accounts at 2 AM while pretending I just wanted to check the news',
-        'Post-nut clarity is going to hit me like a freight train in twenty minutes and I am still choosing to walk directly onto the train tracks right now',
-        'I hereby promise I will close all seventeen incognito tabs immediately and stop letting a single thirst trap derail my entire career trajectory',
-        'My FBI agent has been watching me open and close this tab all week and has officially requested a transfer to a less embarrassing citizen',
-        'I confess that I am one mild inconvenience away from abandoning my goals to spend forty minutes hunting for one specific video I saw three years ago',
-        'If my ancestors could see me fighting a captcha just to look at thirst traps instead of going to sleep, they would disown me from the afterlife'
+        'I solemnly swear my deep-fried dopamine receptors consent to this algorithmic lobotomy, and when I wake up at 4 AM with bloodshot eyes, zero achievements, and a spine shaped like a question mark, I will not blame society, Mercury in retrograde, or my childhood.',
+        'By typing this confession I voluntarily trade 45 minutes of my non-refundable mortal lifespan to watch anonymous strangers with cartoon avatars scream at each other about imaginary problems while my actual responsibilities quietly decompose in another tab.',
+        'I acknowledge that touching grass, drinking actual water, fixing my sleep schedule, and calling someone who loves me were all valid options today, yet I looked every single one of them dead in the eye and chose digital self-destruction instead.',
+        'My ancestors survived ice ages, plagues, saber-tooth tigers, and feudalism without ibuprofen just so their final evolutionary masterpiece could sit hunched like a haunted shrimp in the dark, fighting a browser captcha for permission to rot.',
+        'Every time I open this cursed feed, a tiny Victorian ghost living inside my skull extinguishes his candle, whispers that the bloodline ends here, and quietly packs his suitcase to go haunt someone with a functioning frontal lobe.',
+        'Listen to me very carefully: nobody on this website has ever had a peaceful day, no opinion posted in the replies has improved human civilization since 2014, and yet here I am voluntarily typing an entire legal affidavit just to jump back into the sewer.',
+        'My therapist currently believes I am journaling my feelings and practicing mindful breathing exercises, when in reality I am sweating through a 300-character hostage letter to negotiate unsupervised access to weaponized brainrot.',
+        'If a meteor strikes my apartment tonight, please tell the forensic investigators that I died doing groundbreaking research for humanity and definitely not refreshing a timeline for the ninth time in two minutes while ignoring every alarm I set.',
+        'One day future archaeologists will excavate my laptop from the ruins of civilization, reconstruct my browser history, stare at the screen in absolute horror for ten unbroken minutes, and unanimously vote to bury the hard drive even deeper.',
+        'I hereby sign Form 404-B authorizing catastrophic evening brainrot, acknowledging that post-nut clarity and existential dread will arrive together like a freight train in twenty minutes while I willingly stand in the middle of the tracks.',
+        'My FBI agent has watched me close this exact tab, stare blankly at the wall for four seconds, and immediately open it again so many times this week that he has formally requested a transfer to monitor someone who actually leaves the house.',
+        'I confess before God and this extension that my willpower is on life support, my attention span has been reduced to the half-life of a radioactive isotope, and I am one mild inconvenience away from abandoning my dreams for seventeen incognito tabs.',
+        'Somewhere out there, a version of me from an alternate timeline closed the browser, went to bed at 11 PM, became rich, fit, and emotionally stable, while I am stuck in the cursed timeline typing confessions to an unpaid Chrome extension.',
+        'I promise not to get baited by obvious ragebait, not to read a 24-part thread written by an unemployed crypto prophet, and not to emerge three hours later dehydrated, spiritually bankrupt, and wondering what century it is.',
+        'Let the record show that nobody forced me to be here, nobody held a weapon to my head, and I consciously spent my precious finite consciousness defeating my own self-control system just to scroll past ads and lukewarm takes at midnight.',
+        'When the Grim Reaper finally shows up to collect my soul, he is going to glance at my screen-time report, sigh heavily, put the scythe away, and tell me I already did most of his job for him.'
     ];
 
     const RUNAWAY_TAUNTS = [
