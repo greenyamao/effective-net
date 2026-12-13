@@ -287,6 +287,15 @@
             height: 0;
             transform-style: preserve-3d;
         }
+        .cube-pivot {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
         .cubie {
             position: absolute;
             left: 0;
@@ -300,6 +309,7 @@
             border: 2px solid #09090b;
             backface-visibility: hidden;
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+            cursor: pointer;
         }
         .cube-hud {
             position: absolute;
@@ -986,19 +996,69 @@
                     const cubieSize = compact ? 25 : 34;
                     const half = cubieSize / 2;
 
+                    const MOVE_CSS_ROTATION = {
+                        R: 'rotateX(90deg)',
+                        "L'": 'rotateX(90deg)',
+                        "R'": 'rotateX(-90deg)',
+                        L: 'rotateX(-90deg)',
+                        U: 'rotateY(-90deg)',
+                        "D'": 'rotateY(-90deg)',
+                        "U'": 'rotateY(90deg)',
+                        D: 'rotateY(90deg)',
+                        F: 'rotateZ(90deg)',
+                        "B'": 'rotateZ(90deg)',
+                        "F'": 'rotateZ(-90deg)',
+                        B: 'rotateZ(-90deg)'
+                    };
+                    const MOVE_OMEGA = {
+                        R: [-1, 0, 0],
+                        "L'": [-1, 0, 0],
+                        "R'": [1, 0, 0],
+                        L: [1, 0, 0],
+                        U: [0, -1, 0],
+                        "D'": [0, -1, 0],
+                        "U'": [0, 1, 0],
+                        D: [0, 1, 0],
+                        F: [0, 0, -1],
+                        "B'": [0, 0, -1],
+                        "F'": [0, 0, 1],
+                        B: [0, 0, 1]
+                    };
+                    const FACE_NORMALS = {
+                        R: [1, 0, 0],
+                        L: [-1, 0, 0],
+                        U: [0, 1, 0],
+                        D: [0, -1, 0],
+                        F: [0, 0, 1],
+                        B: [0, 0, -1]
+                    };
+                    const isCubieInLayer = (cubie, move) => {
+                        const f = move[0];
+                        if (f === 'R') return cubie.x === 1;
+                        if (f === 'L') return cubie.x === -1;
+                        if (f === 'U') return cubie.y === 1;
+                        if (f === 'D') return cubie.y === -1;
+                        if (f === 'F') return cubie.z === 1;
+                        if (f === 'B') return cubie.z === -1;
+                        return false;
+                    };
+
                     const initialScramble = logic.scrambleCube(logic.CURSED_RUBIK_SCRAMBLE_STEPS || 4);
                     let cubeState = initialScramble.cube;
                     let moveCount = 0;
                     let rotX = -26;
                     let rotY = -34;
                     let isSolved = false;
+                    let isAnimating = false;
+                    const moveQueue = [];
+                    const cubieDomMap = new Map();
 
                     const viewport = document.createElement('div');
                     viewport.className = 'cube-viewport';
 
                     const hud = document.createElement('span');
                     hud.className = 'cube-hud';
-                    hud.textContent = 'Moves: 0 · Drag to orbit';
+                    hud.textContent = 'Moves: 0 · Drag cube to turn, bg to orbit';
                     viewport.appendChild(hud);
 
                     const scene = document.createElement('div');
@@ -1019,6 +1079,7 @@
                     };
 
                     const renderCubeDom = () => {
+                        cubieDomMap.clear();
                         while (scene.firstChild) {
                             scene.firstChild.remove();
                         }
@@ -1037,25 +1098,186 @@
                                 faceEl.style.transform = faceTransforms[faceName];
                                 const sticker = cubie.stickers[faceName];
                                 faceEl.style.background = sticker ? STICKER_COLORS[sticker] : '#111114';
+                                if (sticker) {
+                                    faceEl.dataset.cubieId = String(cubie.id);
+                                    faceEl.dataset.face = faceName;
+                                }
                                 el.appendChild(faceEl);
                             }
+                            cubieDomMap.set(cubie.id, el);
                             scene.appendChild(el);
                         }
                     };
                     renderCubeDom();
 
-                    // Drag to orbit camera
-                    let dragging = false;
+                    const projectVecToScreen = (vx, vy, vz) => {
+                        // Convert math +Y-up to CSS +Y-down
+                        const x0 = vx;
+                        const y0 = -vy;
+                        const z0 = vz;
+                        const ry = (rotY * Math.PI) / 180;
+                        const rx = (rotX * Math.PI) / 180;
+                        const cosY = Math.cos(ry);
+                        const sinY = Math.sin(ry);
+                        const x1 = x0 * cosY + z0 * sinY;
+                        const y1 = y0;
+                        const z1 = -x0 * sinY + z0 * cosY;
+                        const cosX = Math.cos(rx);
+                        const sinX = Math.sin(rx);
+                        const x2 = x1;
+                        const y2 = y1 * cosX - z1 * sinX;
+                        return [x2, y2];
+                    };
+
+                    const resolveDragMove = (cubie, faceName, dx, dy) => {
+                        const dragLen = Math.hypot(dx, dy);
+                        if (dragLen < 16) return null;
+                        const ndx = dx / dragLen;
+                        const ndy = dy / dragLen;
+
+                        const n = FACE_NORMALS[faceName];
+                        if (!n) return null;
+                        const px = cubie.x + 0.5 * n[0];
+                        const py = cubie.y + 0.5 * n[1];
+                        const pz = cubie.z + 0.5 * n[2];
+
+                        let bestMove = null;
+                        let bestDot = 0.45;
+
+                        for (const move of logic.CUBE_MOVES) {
+                            if (!isCubieInLayer(cubie, move)) continue;
+                            // Skip rotating around the clicked face's own normal (spin in place)
+                            if (move[0] === faceName) continue;
+                            const [ox, oy, oz] = MOVE_OMEGA[move];
+                            // Instantaneous tangent velocity = omega x P
+                            const tx = oy * pz - oz * py;
+                            const ty = oz * px - ox * pz;
+                            const tz = ox * py - oy * px;
+                            const [sx, sy] = projectVecToScreen(tx, ty, tz);
+                            const sLen = Math.hypot(sx, sy);
+                            if (sLen < 0.05) continue;
+                            const dot = (sx / sLen) * ndx + (sy / sLen) * ndy;
+                            if (dot > bestDot) {
+                                bestDot = dot;
+                                bestMove = move;
+                            }
+                        }
+                        return bestMove;
+                    };
+
+                    const runNextMove = () => {
+                        if (isSolved || isAnimating || moveQueue.length === 0) return;
+                        const move = moveQueue.shift();
+                        isAnimating = true;
+
+                        const pivot = document.createElement('div');
+                        pivot.className = 'cube-pivot';
+                        pivot.style.transform = 'rotateX(0deg)';
+                        scene.appendChild(pivot);
+
+                        for (const cubie of cubeState) {
+                            if (isCubieInLayer(cubie, move)) {
+                                const el = cubieDomMap.get(cubie.id);
+                                if (el) pivot.appendChild(el);
+                            }
+                        }
+
+                        const startAnim = () => {
+                            pivot.style.transform = MOVE_CSS_ROTATION[move] || 'rotateX(0deg)';
+                        };
+                        if (typeof requestAnimationFrame === 'function') {
+                            requestAnimationFrame(() => requestAnimationFrame(startAnim));
+                        } else {
+                            startAnim();
+                        }
+
+                        flashTimers.push(
+                            setTimeout(() => {
+                                cubeState = logic.applyCubeMove(cubeState, move);
+                                moveCount += 1;
+                                hud.textContent = `Moves: ${moveCount} · Last: ${move}`;
+                                isAnimating = false;
+                                renderCubeDom();
+                                if (logic.isCubeSolved(cubeState)) {
+                                    isSolved = true;
+                                    moveQueue.length = 0;
+                                    const banner = document.createElement('div');
+                                    banner.className = 'cube-solved-banner';
+                                    banner.textContent = 'SOLVED!';
+                                    viewport.appendChild(banner);
+                                    flashTimers.push(setTimeout(nextStage, 550));
+                                    return;
+                                }
+                                runNextMove();
+                            }, 205)
+                        );
+                    };
+
+                    const performMove = (move) => {
+                        if (isSolved) return;
+                        if (moveQueue.length < 3) {
+                            moveQueue.push(move);
+                            runNextMove();
+                        }
+                    };
+
+                    // Pointer interaction: drag on cubie sticker -> turn slice; drag on background -> orbit camera
+                    let dragMode = null; // 'orbit' | 'slice'
+                    let startX = 0;
+                    let startY = 0;
                     let lastX = 0;
                     let lastY = 0;
+                    let dragCubie = null;
+                    let dragFace = '';
+
                     viewport.addEventListener('pointerdown', (e) => {
-                        dragging = true;
+                        if (isSolved) return;
+                        startX = e.clientX;
+                        startY = e.clientY;
                         lastX = e.clientX;
                         lastY = e.clientY;
+
+                        const faceEl =
+                            e.target && typeof e.target.closest === 'function'
+                                ? e.target.closest('.cubie-face[data-cubie-id]')
+                                : null;
+                        if (faceEl && !isAnimating) {
+                            const cid = Number(faceEl.dataset.cubieId);
+                            const found = cubeState.find((c) => c.id === cid);
+                            const fName = faceEl.dataset.face || '';
+                            // Check if this cubie has any non-face slice moves (center stickers only orbit)
+                            const hasSliceMove =
+                                found &&
+                                logic.CUBE_MOVES.some((m) => m[0] !== fName && isCubieInLayer(found, m));
+                            if (hasSliceMove) {
+                                dragMode = 'slice';
+                                dragCubie = found;
+                                dragFace = fName;
+                                viewport.setPointerCapture?.(e.pointerId);
+                                return;
+                            }
+                        }
+
+                        dragMode = 'orbit';
+                        dragCubie = null;
+                        dragFace = '';
                         viewport.setPointerCapture?.(e.pointerId);
                     });
+
                     viewport.addEventListener('pointermove', (e) => {
-                        if (!dragging) return;
+                        if (!dragMode) return;
+                        if (dragMode === 'slice') {
+                            const dx = e.clientX - startX;
+                            const dy = e.clientY - startY;
+                            const move = resolveDragMove(dragCubie, dragFace, dx, dy);
+                            if (move) {
+                                dragMode = null;
+                                dragCubie = null;
+                                dragFace = '';
+                                performMove(move);
+                            }
+                            return;
+                        }
                         const dx = e.clientX - lastX;
                         const dy = e.clientY - lastY;
                         lastX = e.clientX;
@@ -1064,28 +1286,14 @@
                         rotX = Math.max(-85, Math.min(85, rotX - dy * 0.7));
                         applyCamera();
                     });
-                    viewport.addEventListener('pointerup', () => {
-                        dragging = false;
-                    });
-                    viewport.addEventListener('pointercancel', () => {
-                        dragging = false;
-                    });
 
-                    const performMove = (move) => {
-                        if (isSolved) return;
-                        cubeState = logic.applyCubeMove(cubeState, move);
-                        moveCount += 1;
-                        hud.textContent = `Moves: ${moveCount} · Last: ${move}`;
-                        renderCubeDom();
-                        if (logic.isCubeSolved(cubeState)) {
-                            isSolved = true;
-                            const banner = document.createElement('div');
-                            banner.className = 'cube-solved-banner';
-                            banner.textContent = 'SOLVED!';
-                            viewport.appendChild(banner);
-                            flashTimers.push(setTimeout(nextStage, 550));
-                        }
+                    const endDrag = () => {
+                        dragMode = null;
+                        dragCubie = null;
+                        dragFace = '';
                     };
+                    viewport.addEventListener('pointerup', endDrag);
+                    viewport.addEventListener('pointercancel', endDrag);
 
                     const controls = document.createElement('div');
                     controls.className = 'cube-controls';
@@ -1121,7 +1329,8 @@
                     resetBtn.className = 'btn';
                     resetBtn.textContent = 'Reset';
                     resetBtn.addEventListener('click', () => {
-                        if (isSolved) return;
+                        if (isSolved || isAnimating) return;
+                        moveQueue.length = 0;
                         cubeState = initialScramble.cube;
                         moveCount = 0;
                         hud.textContent = 'Moves: 0 · Reset';
