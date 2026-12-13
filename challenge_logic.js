@@ -25,26 +25,18 @@
     const CURSED_RUBIK_SCRAMBLE_STEPS = 4;
 
     const CURSED_PHRASES = [
-        'I gave my browser extension permission to humiliate me because my own sense of shame stopped working around 2019.',
-        'At my funeral nobody will mention how productive I was, mostly because I spent my best years losing arguments to accounts with zero followers.',
-        'I have forty-two unfinished tasks, three unread messages from people who actually know me, and an urgent need to see what the worst people on earth are mad about today.',
-        'Nothing says I have my life under control quite like negotiating with a piece of JavaScript I installed myself just to waste another hour.',
-        'Every time I say just five minutes, a clock somewhere quietly gives up and an hour of my life evaporates without leaving a single memory behind.',
-        'If anyone ever asks what happened to all my potential, just point at this screen and let them figure it out in silence.',
-        'I am fully aware that closing this tab is free, painless, and objectively the right decision, which is precisely why I am typing this sentence instead.',
-        'My biggest life achievement this week is defeating my own anti-procrastination lock so I can stare at the exact same recycled outrage as yesterday.',
-        'They say time is the one resource you can never buy back, so naturally I am donating mine to an algorithm designed to keep me mildly irritated.',
-        'I do not even enjoy being on this site anymore, I just hate being alone with my own thoughts for more than eleven consecutive seconds.',
-        'Congratulations to me for spending more effort bypassing a self-imposed lock than I have spent on anything actually useful since Tuesday.',
-        'Somewhere a tombstone engraver is practicing the phrase he died as he lived, refreshing a feed that had nothing new on it.',
-        'Brain: we should go to sleep. Me: what if someone is wrong on the internet right now. Brain: valid point, let us ruin tomorrow.',
-        'Doctor: what seems to be the problem. Me: I installed a focus blocker. Doctor: and. Me: I am currently speedrunning its captcha at 3 AM.',
-        'Friend: why did you ignore my text for four days. Me: I was really busy. Narrator: he was arguing with a bot about a movie he never watched.',
-        'Interviewer: what is your biggest weakness. Me: I need a math exam to stop myself from opening social media. Interviewer: you are not getting the job.',
-        'Me: I am going to lock in and change my life tonight. Also me, ninety seconds later: typing a confession to a Chrome extension so I can scroll.',
-        'Inner voice: you know you do not have to do this. Me: yeah, I know. Inner voice: then close the tab. Me: no, I paid zero dollars for this misery and I am using all of it.',
-        'Future me: please tell me you finished the work. Present me: no, but I beat a 3D Rubiks Cube just to read five terrible takes. Future me: I hate you.',
-        'Therapist: do you feel in control of your habits. Me: absolutely, I only relapse when I pass a four-stage cognitive evaluation first.'
+        'I am a fucking loser who will never achieve anything because I burn my life scrolling dumb Twitter and YouTube posts I do not even like just to stuff my head with garbage.',
+        'I already jerked off five times today, which is a great reason to go for a sixth. My dick is completely numb at this point. Maybe I should eat more so I have enough energy to keep going.',
+        'Look at me, a grown-ass adult negotiating with my own browser extension at 2 AM just to get permission to rot my brain for another two hours.',
+        'I have shit I actually need to do, people I am ignoring, and a life slowly going down the drain, yet here I am typing this bullshit just to read angry tweets from strangers.',
+        'Every time I say just five minutes, I lose an entire fucking hour and cannot remember a single thing I looked at.',
+        'I do not even enjoy this stupid website anymore, I am just too scared to sit in silence with my own thoughts for ten fucking seconds.',
+        'If anyone ever asks why my life turned out like this, just show them me bypassing my own focus blocker at midnight.',
+        'My screen time report is basically a suicide note for my ambition, and I am actively trying to break my personal record right now.',
+        'I installed this blocker myself because I have zero fucking self-control, and now I am sweating through a captcha just to undo the only smart thing I did all week.',
+        'Other people my age are building careers, traveling, and getting laid, while I am manually typing self-humiliation prompts to unlock a timeline of garbage.',
+        'Nothing says total fucking failure like closing a tab, staring at the desktop for three seconds, and immediately reopening the exact same tab.',
+        'I am fully aware that closing this browser is free and objectively the only sane move, which is exactly why I am going to finish typing this shit instead.'
     ];
 
     const RUNAWAY_TAUNTS = [
