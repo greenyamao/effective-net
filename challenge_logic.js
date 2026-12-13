@@ -38,7 +38,13 @@
         'If I die tragically tonight please tell the paramedics I was doing important research and definitely not doomscrolling hot takes until my retinas detached',
         'I confess before witnesses that my frontal lobe has left the building, my willpower is currently on life support, and I am entering this digital dumpster fire by choice',
         'One day historians will excavate my browser history, stare silently at the screen for five full minutes, and quietly bury the hard drive back underground',
-        'I promise not to click any suspicious link, not to fall for obvious ragebait, and not to emerge three hours later wondering what year it is and why my back hurts'
+        'I promise not to click any suspicious link, not to fall for obvious ragebait, and not to emerge three hours later wondering what year it is and why my back hurts',
+        'I solemnly swear I am not opening this app to scroll through thirsty cosplay accounts at 2 AM while pretending I just wanted to check the news',
+        'Post-nut clarity is going to hit me like a freight train in twenty minutes and I am still choosing to walk directly onto the train tracks right now',
+        'I hereby promise I will close all seventeen incognito tabs immediately and stop letting a single thirst trap derail my entire career trajectory',
+        'My FBI agent has been watching me open and close this tab all week and has officially requested a transfer to a less embarrassing citizen',
+        'I confess that I am one mild inconvenience away from abandoning my goals to spend forty minutes hunting for one specific video I saw three years ago',
+        'If my ancestors could see me fighting a captcha just to look at thirst traps instead of going to sleep, they would disown me from the afterlife'
     ];
 
     const RUNAWAY_TAUNTS = [
